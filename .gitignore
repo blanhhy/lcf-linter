@@ -3,5 +3,6 @@ dist/
 testbed/
 build/
 *.log
+*.tgz
 docs/AGENTS/
 AGENTS.md
