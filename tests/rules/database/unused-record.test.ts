@@ -107,12 +107,16 @@ describe('database/unused-record', () => {
     const ghost = findings.find((finding) => finding.message.startsWith('actors #2:'))
     assert.ok(hero)
     assert.ok(ghost)
-    assert.equal(hero.severity, 'warning')
+    assert.equal(hero.severity, 'hint')
     assert.doesNotMatch(hero.message, /\[unused record\]/)
     assert.equal(ghost.severity, 'info')
-    assert.match(ghost.message, /\[unused record\]$/)
+    assert.match(ghost.message, /\[unused record\]/)
     // The message wording is unchanged apart from the record label and marker.
-    const strip = (message: string): string => message.replace(/^actors #\d+: /, '').replace(' [unused record]', '')
+    const strip = (message: string): string =>
+      message
+        .replace(/^actors #\d+: /, '')
+        .replace(' [unused record]', '')
+        .replace('; the editor shows a deleted item as None here and keeps the stale id until this field is edited again', '')
     assert.equal(strip(ghost.message), strip(hero.message))
   })
 

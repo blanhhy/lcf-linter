@@ -34,7 +34,7 @@ describe(RULE_ID, () => {
     assert.deepEqual(lintProject(directory, { encoding: 'cp932' }).diagnostics, [])
   })
 
-  it('reports a warning when an actor initial equipment points to a missing item', () => {
+  it('reports a hint when an actor initial equipment points to a deleted item', () => {
     const directory = makeProjectDir()
     writeSyntheticProject(directory, '2k', (database) => {
       const [actor] = database.actors
@@ -44,8 +44,9 @@ describe(RULE_ID, () => {
     assert.equal(diagnostics.length, 1)
     const [diagnostic] = diagnostics
     assert.equal(diagnostic?.ruleId, RULE_ID)
-    assert.equal(diagnostic?.severity, 'warning')
+    assert.equal(diagnostic?.severity, 'hint')
     assert.match(diagnostic?.message ?? '', /initialEquipment\.weaponId refers to items #99/)
+    assert.match(diagnostic?.message ?? '', /the editor shows a deleted item as None/)
   })
 
   it('reports a hint for a skill animation that does not exist', () => {

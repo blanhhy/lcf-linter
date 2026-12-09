@@ -32,7 +32,7 @@ export const refTargetMissing: Rule = {
         const recordId = typeof record.id === 'number' ? record.id : undefined
         const unused = isRecordUnused(usage, field.source, recordId)
         const severity: Severity = unused ? 'info' : field.dereferenced ? 'warning' : 'hint'
-        const note = unused ? ' [unused record]' : ''
+        const note = `${unused ? ' [unused record]' : ''}${field.note === undefined ? '' : `; ${field.note}`}`
         if (field.aggregate === true) {
           const ids = [...new Set(missing.map((ref) => ref.id))].sort((left, right) => left - right)
           const path = missing[0]!.path.replace(/\[.*$/, '')

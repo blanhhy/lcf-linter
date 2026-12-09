@@ -78,6 +78,8 @@ export interface RefField {
   dereferenced: boolean
   /** Report one finding per record instead of one per dangling id (for long indexed lists). */
   aggregate?: boolean
+  /** Appended to every finding of this field, for states the editor itself produces. */
+  note?: string
   read: (record: Record<string, any>, database: Database) => RefValue[]
 }
 
@@ -120,7 +122,12 @@ export const DATABASE_REFS: readonly RefField[] = [
   {
     source: 'actors',
     target: 'items',
-    dereferenced: true,
+    // The editor shows a deleted item as "None" and only rewrites the id when the
+    // equipment field is edited again, so a dangling initial-equipment id is a
+    // state the editor itself produces (observed in the initial-equipment dialog
+    // of a project whose items were deleted). Hint, not warning.
+    dereferenced: false,
+    note: 'the editor shows a deleted item as None here and keeps the stale id until this field is edited again',
     read: (actor) => EQUIPMENT_SLOTS.flatMap((slot) => one(`initialEquipment.${slot}`, actor.initialEquipment[slot])),
   },
   {
