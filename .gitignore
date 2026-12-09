@@ -1,0 +1,7 @@
+node_modules/
+dist/
+testbed/
+build/
+*.log
+docs/AGENTS/
+AGENTS.md

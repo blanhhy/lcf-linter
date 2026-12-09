@@ -1,0 +1,344 @@
+import type { EventCommand, EventPageCondition } from 'rpgrt'
+import type { Location } from '../diagnostics/diagnostic.js'
+import type { Project } from '../model/project.js'
+
+// Only event-level reachability is modelled: whole maps, event pages that can never
+// activate, and common events nothing calls. Command-level reachability is not
+// attempted, because options, labels and loops make it undecidable in practice.
+const CONTROL_SWITCHES = 10210
+const CONTROL_VARS = 10220
+const TELEPORT = 10810
+const RECALL = 10830
+const CALL_EVENT = 12330
+const CALL_COMMON_EVENT = 1005
+const CALL_EVENT_COMMON_EVENT = 0
+const SWITCH_ON = 0
+const SWITCH_OFF = 1
+const SWITCH_FLIP = 2
+
+export type Reachability = true | false | undefined
+
+export interface DeadMap {
+  fileName: string
+  mapId: number
+  reason: string
+}
+
+export interface DeadPage {
+  location: Location
+  reason: string
+}
+
+export interface DeadCommonEvent {
+  id: number
+  name: string
+  reason: string
+}
+
+export interface ReachabilityReport {
+  scope: (location: Location) => Reachability
+  deadMaps: readonly DeadMap[]
+  deadPages: readonly DeadPage[]
+  deadCommonEvents: readonly DeadCommonEvent[]
+}
+
+interface SwitchWrites {
+  on: Set<number>
+  off: Set<number>
+  flip: Set<number>
+  /** Any write at all (ON, OFF or toggle) for the switch. */
+  any: Set<number>
+  /** A write whose target ids cannot be resolved (indirect addressing, unknown mode). */
+  unresolved: boolean
+}
+
+function requiredSwitchIds(condition: EventPageCondition): number[] {
+  const required: number[] = []
+  if (condition.flags.switchA && (condition.switchAId ?? 0) > 0) required.push(condition.switchAId)
+  if (condition.flags.switchB && (condition.switchBId ?? 0) > 0) required.push(condition.switchBId as number)
+  return required
+}
+
+function walkCommandLists(
+  project: Project,
+  visit: (location: Location, commands: readonly EventCommand[]) => void,
+): void {
+  for (const map of project.maps) {
+    for (const event of map.unit.events) {
+      for (const page of event.pages) {
+        visit(
+          { file: map.fileName, mapId: map.mapId, eventId: event.id, pageId: page.id },
+          page.eventCommands,
+        )
+      }
+    }
+  }
+  for (const troop of project.database?.troops ?? []) {
+    for (const page of troop.pages) {
+      visit({ file: 'RPG_RT.ldb', commandIndex: undefined }, page.eventCommands)
+    }
+  }
+  for (const commonEvent of project.database?.commonevents ?? []) {
+    visit({ file: 'RPG_RT.ldb', commonEventId: commonEvent.id }, commonEvent.eventCommands)
+  }
+}
+
+function collectSwitchWrites(project: Project): SwitchWrites {
+  const writes: SwitchWrites = { on: new Set(), off: new Set(), flip: new Set(), any: new Set(), unresolved: false }
+
+  const record = (command: EventCommand): void => {
+    const addressing = command.parameters[0]
+    if (addressing !== 0 && addressing !== 1) {
+      // 2/3 = indirect (variable id) addressing; Maniac only, targets unknown statically.
+      writes.unresolved = true
+      return
+    }
+    const from = command.parameters[1]
+    if (from === undefined) return
+    // Single addressing reads parameters[1] only and ignores parameters[2], which
+    // usually keeps a stale value from a previous range selection (6699 such
+    // commands in the corpus). EasyRPG game_interpreter_shared.cpp:39-47.
+    const end = addressing === 0 ? from : command.parameters[2] ?? from
+    const mode = command.parameters[3]
+    if (mode !== SWITCH_ON && mode !== SWITCH_OFF && mode !== SWITCH_FLIP) {
+      writes.unresolved = true
+      return
+    }
+    for (let id = Math.min(from, end); id <= Math.max(from, end); id += 1) {
+      if (id <= 0) continue
+      writes.any.add(id)
+      if (mode === SWITCH_ON) writes.on.add(id)
+      else if (mode === SWITCH_OFF) writes.off.add(id)
+      else writes.flip.add(id)
+    }
+  }
+
+  walkCommandLists(project, (_location, commands) => {
+    for (const command of commands) {
+      if (command.code === CONTROL_SWITCHES) record(command)
+    }
+  })
+
+  return writes
+}
+
+function canBecomeOn(writes: SwitchWrites, id: number): boolean {
+  if (writes.unresolved) return true
+  return writes.on.has(id) || writes.flip.has(id)
+}
+
+function pageDeadReason(condition: EventPageCondition, writes: SwitchWrites): string | undefined {
+  for (const id of requiredSwitchIds(condition)) {
+    if (canBecomeOn(writes, id)) continue
+    if (!writes.any.has(id)) {
+      return `switch #${id} is required to be ON but no command writes it`
+    }
+    return `switch #${id} is required to be ON but only OFF writes exist and no command toggles it`
+  }
+  return undefined
+}
+
+function collectSwitchWritesForMapGraph(project: Project): {
+  constantWrites: Map<number, Set<number>>
+  unknownWrites: Set<number>
+} {
+  const constantWrites = new Map<number, Set<number>>()
+  const unknownWrites = new Set<number>()
+  walkCommandLists(project, (_location, commands) => {
+    for (const command of commands) {
+      if (command.code !== CONTROL_VARS) continue
+      const operator = command.parameters[3]
+      const operandKind = command.parameters[4]
+      const from = command.parameters[1]
+      const to = command.parameters[0] === 1 ? command.parameters[2] : from
+      if (from === undefined) continue
+      const ids: number[] = []
+      for (let id = Math.min(from, to ?? from); id <= Math.max(from, to ?? from); id += 1) ids.push(id)
+      if (operator === 0 && operandKind === 0) {
+        const value = command.parameters[5] ?? 0
+        for (const id of ids) {
+          const set = constantWrites.get(id) ?? new Set<number>()
+          set.add(value)
+          constantWrites.set(id, set)
+        }
+      } else {
+        for (const id of ids) unknownWrites.add(id)
+      }
+    }
+  })
+  return { constantWrites, unknownWrites }
+}
+
+export function analyzeReachability(project: Project): ReachabilityReport {
+  const deadMaps: DeadMap[] = []
+  const deadPages: DeadPage[] = []
+  const deadCommonEvents: DeadCommonEvent[] = []
+  const deadPageKeys = new Set<string>()
+  const deadCommonEventIds = new Set<number>()
+  const mapScope = new Map<number, Reachability>()
+
+  const { constantWrites, unknownWrites } = collectSwitchWritesForMapGraph(project)
+
+  // Map graph from constant Teleport (10810 p[0]) and RecallToLocation (10830 p[0] = map-id variable).
+  // A teleport inside a common event can run from any map, so its targets are edges from every map.
+  const teleportEdges = new Map<number, Set<number>>()
+  const commonTargets = new Set<number>()
+  let dynamicTeleport = false
+  const addEdge = (from: number | undefined, to: number): void => {
+    if (to <= 0) return
+    if (from === undefined) {
+      commonTargets.add(to)
+      return
+    }
+    const set = teleportEdges.get(from) ?? new Set<number>()
+    set.add(to)
+    teleportEdges.set(from, set)
+  }
+  walkCommandLists(project, (location, commands) => {
+    for (const command of commands) {
+      if (command.code === TELEPORT) {
+        const to = command.parameters[0]
+        if (to !== undefined) addEdge(location.mapId, to)
+        continue
+      }
+      if (command.code !== RECALL) continue
+      const variableId = command.parameters[0]
+      const targets = variableId === undefined ? undefined : constantWrites.get(variableId)
+      if (variableId === undefined || unknownWrites.has(variableId) || targets === undefined) {
+        dynamicTeleport = true
+        continue
+      }
+      for (const to of targets) addEdge(location.mapId, to)
+    }
+  })
+
+  const startMap = project.treeMap?.start.partyMapId ?? 0
+  const reached = new Set<number>()
+  const queue: number[] = []
+  if (startMap > 0) {
+    reached.add(startMap)
+    queue.push(startMap)
+  }
+  while (queue.length > 0) {
+    const mapId = queue.pop() as number
+    for (const next of [teleportEdges.get(mapId) ?? [], commonTargets]) {
+      for (const target of next) {
+        if (reached.has(target)) continue
+        reached.add(target)
+        queue.push(target)
+      }
+    }
+  }
+
+  for (const map of project.maps) {
+    if (startMap <= 0 || dynamicTeleport) {
+      mapScope.set(map.mapId, undefined)
+      continue
+    }
+    if (reached.has(map.mapId)) {
+      mapScope.set(map.mapId, true)
+      continue
+    }
+    mapScope.set(map.mapId, false)
+    deadMaps.push({
+      fileName: map.fileName,
+      mapId: map.mapId,
+      reason: `not the start map (#${startMap}) and no Teleport (10810) targets it`,
+    })
+  }
+
+  const switchWrites = collectSwitchWrites(project)
+
+  for (const map of project.maps) {
+    if (mapScope.get(map.mapId) === false) continue
+    for (const event of map.unit.events) {
+      for (const page of event.pages) {
+        const reason = pageDeadReason(page.condition, switchWrites)
+        if (reason === undefined) continue
+        const location: Location = {
+          file: map.fileName,
+          mapId: map.mapId,
+          eventId: event.id,
+          pageId: page.id,
+        }
+        deadPages.push({ location, reason })
+        deadPageKeys.add(pageKey(map.mapId, event.id, page.id))
+      }
+    }
+  }
+
+  // Common events: trigger 0 is "called only", so an un-called one never runs.
+  const calledIds = new Set<number>()
+  walkCommandLists(project, (_location, commands) => {
+    for (const command of commands) {
+      if (command.code === CALL_EVENT && command.parameters[0] === CALL_EVENT_COMMON_EVENT) {
+        const id = command.parameters[1]
+        if (id !== undefined) calledIds.add(id)
+      } else if (command.code === CALL_COMMON_EVENT) {
+        const id = command.parameters[0]
+        if (id !== undefined) calledIds.add(id)
+      }
+    }
+  })
+
+  for (const commonEvent of project.database?.commonevents ?? []) {
+    if (commonEvent.trigger === 0) {
+      if (calledIds.has(commonEvent.id)) continue
+      deadCommonEvents.push({
+        id: commonEvent.id,
+        name: commonEvent.name,
+        reason: 'trigger is "called by event" and no Call Event (12330/1005) references it',
+      })
+      deadCommonEventIds.add(commonEvent.id)
+      continue
+    }
+    if (!commonEvent.switchFlag || commonEvent.switchId <= 0) continue
+    if (canBecomeOn(switchWrites, commonEvent.switchId)) continue
+    deadCommonEvents.push({
+      id: commonEvent.id,
+      name: commonEvent.name,
+      reason: `its trigger needs switch #${commonEvent.switchId} to be ON but no command turns it on`,
+    })
+    deadCommonEventIds.add(commonEvent.id)
+  }
+
+  return {
+    scope: (location) => {
+      if (location.mapId !== undefined) {
+        const scope = mapScope.get(location.mapId)
+        if (scope === false) return false
+        if (scope === undefined) return undefined
+      }
+      if (
+        location.mapId !== undefined &&
+        location.eventId !== undefined &&
+        location.pageId !== undefined &&
+        deadPageKeys.has(pageKey(location.mapId, location.eventId, location.pageId))
+      ) {
+        return false
+      }
+      if (location.commonEventId !== undefined && deadCommonEventIds.has(location.commonEventId)) return false
+      return true
+    },
+    deadMaps,
+    deadPages,
+    deadCommonEvents,
+  }
+}
+
+function pageKey(mapId: number, eventId: number, pageId: number): string {
+  return `${mapId}|${eventId}|${pageId}`
+}
+
+const cache = new WeakMap<Project, ReachabilityReport>()
+
+export function getReachability(project: Project): ReachabilityReport {
+  const cached = cache.get(project)
+  if (cached !== undefined) return cached
+  const report = analyzeReachability(project)
+  cache.set(project, report)
+  return report
+}
+
+
+
