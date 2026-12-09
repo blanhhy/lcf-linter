@@ -19,37 +19,33 @@ const CONTROL_VARS = 10220
 const CONDITIONAL_BRANCH = 12010
 const CALL_EVENT = 12330
 const TARGET_SINGLE = 0
-const TARGET_RANGE = 1
 const BRANCH_SWITCH = 0
 const BRANCH_VARIABLE = 1
 const CALL_COMMON_EVENT = 0
-const MAX_RANGE = 5000
 
 type Kind = 'switch' | 'variable' | 'common event'
 
-function rangeIds(first: number, second: number): number[] {
-  const start = Math.max(first, 1)
-  const end = Math.min(second, start + MAX_RANGE - 1)
-  const ids: number[] = []
-  for (let id = start; id <= end; id++) ids.push(id)
-  return ids
+function idList(value: number): number[] {
+  return value >= 1 ? [value] : []
 }
 
 function commandTargets(command: EventCommand): Array<{ kind: Kind; ids: number[] }> {
-  const [mode = -1, first = 0, second = 0] = command.parameters
+  const [mode = -1, first = 0] = command.parameters
   if (command.code === CONTROL_SWITCHES || command.code === CONTROL_VARS) {
     const kind: Kind = command.code === CONTROL_SWITCHES ? 'switch' : 'variable'
-    if (mode === TARGET_SINGLE) return [{ kind, ids: rangeIds(first, first) }]
-    if (mode === TARGET_RANGE) return [{ kind, ids: rangeIds(first, second) }]
+    // A range assignment (mode 1) addresses a whole block at once; the editor
+    // shows the range, not the records, so unnamed entries inside it are not a
+    // sign that a specific reference was overlooked.
+    if (mode === TARGET_SINGLE) return [{ kind, ids: idList(first) }]
     return []
   }
   if (command.code === CONDITIONAL_BRANCH) {
-    if (mode === BRANCH_SWITCH) return [{ kind: 'switch', ids: rangeIds(first, first) }]
-    if (mode === BRANCH_VARIABLE) return [{ kind: 'variable', ids: rangeIds(first, first) }]
+    if (mode === BRANCH_SWITCH) return [{ kind: 'switch', ids: idList(first) }]
+    if (mode === BRANCH_VARIABLE) return [{ kind: 'variable', ids: idList(first) }]
     return []
   }
   if (command.code === CALL_EVENT && mode === CALL_COMMON_EVENT) {
-    return [{ kind: 'common event', ids: rangeIds(first, first) }]
+    return [{ kind: 'common event', ids: idList(first) }]
   }
   return []
 }

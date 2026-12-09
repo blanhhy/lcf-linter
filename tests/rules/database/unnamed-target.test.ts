@@ -70,7 +70,7 @@ describe(RULE_ID, () => {
     assert.deepEqual(ruleDiagnostics(directory), [])
   })
 
-  it('reports a single switch and counts unnamed records in a range', () => {
+  it('reports a single switch and skips a range assignment', () => {
     const directory = makeProjectDir()
     writeSyntheticProject(directory, '2k3', (database) => {
       database.switches = [
@@ -79,18 +79,14 @@ describe(RULE_ID, () => {
         { ...defaultRecord('Switch', '2k3'), id: 3, name: 'Named' },
       ]
       database.commonevents = [
-        commonEvent(1, 'Set', [command(10210, [0, 1, 1, 0]), command(10210, [1, 2, 3, 0])]),
+        commonEvent(1, 'Set', [command(10210, [0, 1, 1, 0]), command(10210, [1, 2, 3, 0]), command(10220, [1, 1, 5000, 0, 0, 0])]),
       ]
     })
     const diagnostics = ruleDiagnostics(directory)
-    assert.equal(diagnostics.length, 2)
+    assert.equal(diagnostics.length, 1)
     assert.equal(
       diagnostics[0]?.message,
       'common event #1 command #0: command 10210 reads switch #1, which has no name; the editor cannot tell it apart from unused records',
-    )
-    assert.equal(
-      diagnostics[1]?.message,
-      'common event #1 command #1: command 10210 reads switch #2, which has no name; the editor cannot tell it apart from unused records',
     )
   })
 
