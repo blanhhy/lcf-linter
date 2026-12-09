@@ -20,7 +20,9 @@
     "pack": "npm pack --ignore-scripts",
     "prepack": "npm run build",
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
-    "verify": "npm run build && node scripts/check-dist.mjs && npm test"
+    "verify": "npm run build && node scripts/check-dist.mjs && npm test",
+    "docs": "npm run docs:rules-table",
+    "docs:rules-table": "node scripts/gen-rules-table.mjs"
   },
   "engines": {
     "node": ">=20"

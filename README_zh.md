@@ -60,57 +60,10 @@ node dist/src/cli.js "D:\Games\SomeGame" --encoding 932 --engine 2k --runtime rp
 | 规则 | 默认级别 | 其它运行时 |
 |---|---|---|
 | `structure/load-failure` | error | — |
-| `structure/engine-mismatch` | error | — |
 | `assets/asset-missing` | error | easyrpg: warning |
-| `assets/rtp-dependency` | info | — |
-| `assets/rtp-codepage` | warning | — |
-| `assets/full-package-flag` | hint | — |
-| `database/id-out-of-range` | hint | — |
-| `database/ref-target-missing` | warning | — |
-| `database/hp-zero-monster` | warning | — |
-| `database/negative-element-value` | hint | — |
-| `database/terrain-damage-out-of-range` | hint | — |
-| `database/editor-range` | hint | — |
-| `database/enemy-revive-hidden` | hint | — |
-| `database/field-out-of-range` | hint | — |
-| `map/size-out-of-range` | hint | — |
-| `map/layer-length-mismatch` | error | — |
-| `map/event-page-limit` | warning | — |
-| `map/tree-self-parent` | warning | — |
-| `map/start-location-unset` | warning | — |
-| `commands/unknown-code` | warning | — |
-| `commands/param-count-below-min` | warning | — |
-| `commands/param-int-range` | warning | — |
-| `commands/param-editor-range` | hint | — |
-| `commands/param-enum-range` | warning | — |
-| `commands/db-id-missing` | hint | — |
-| `commands/move-route-invalid` | warning | — |
-| `commands/conditional-branch-invalid` | hint | — |
-| `commands/this-event-in-common-event` | warning | — |
-| `commands/event-target-missing` | warning | — |
-| `commands/common-event-target-missing` | warning | — |
-| `commands/message-too-many-lines` | warning | — |
-| `commands/message-line-too-long` | warning | — |
-| `commands/message-line-over-editor-limit` | hint | — |
-| `commands/battle-slot-out-of-range` | warning | — |
-| `commands/battle-command-in-map-event` | hint | — |
-| `commands/controlvars-enemy-outside-battle` | warning | — |
-| `commands/enemy-encounter-target-missing` | warning | — |
-| `commands/enemy-encounter-target-not-hidden` | hint | — |
-| `commands/teleport-target-missing` | warning | — |
-| `commands/showchoice-limits` | hint | — |
-| `commands/showchoice-structure` | warning | — |
-| `commands/conditional-branch-structure` | warning | — |
-| `commands/branch-duplicate` | warning | — |
 | `blocks/unpaired-closer` | error | easyrpg: warning |
-| `blocks/mismatched-closer` | hint | — |
-| `blocks/indent-mismatch` | hint | — |
-| `blocks/orphan-continuation` | hint | — |
-| `blocks/end-placement` | warning | — |
-| `reachability/dead-map` | hint | — |
-| `reachability/dead-page` | hint | — |
-| `reachability/dead-common-event` | hint | — |
-| `reachability/call-recursion` | warning | easyrpg: error |
+
+完整表位于 [rules_table.md](docs/rules_table.md)。
 
 ## 库
 
