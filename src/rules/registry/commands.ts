@@ -1,4 +1,5 @@
 import { battleCommandInMapEvent } from '../commands/battle-command-in-map-event.js'
+import { callRecursion } from '../commands/call-recursion.js'
 import { battleSlotOutOfRange } from '../commands/battle-slot-out-of-range.js'
 import { commonEventTargetMissing } from '../commands/common-event-target-missing.js'
 import { controlVarsEnemyOutsideBattle } from '../commands/controlvars-enemy-outside-battle.js'
@@ -26,6 +27,7 @@ import type { Rule } from '../types.js'
 
 export const COMMAND_RULES: readonly Rule[] = [
   unknownCode,
+  callRecursion,
   paramCountBelowMin,
   paramIntRange,
   paramEditorRange,

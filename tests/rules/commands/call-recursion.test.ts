@@ -20,7 +20,7 @@ after(() => {
   for (const directory of created) rmSync(directory, { recursive: true, force: true })
 })
 
-const RULE_ID = 'reachability/call-recursion'
+const RULE_ID = 'commands/call-recursion'
 
 function command(code: number, parameters: number[] = []): EventCommand {
   return { code, indent: 0, string: '', parameters }
@@ -135,3 +135,4 @@ describe(RULE_ID, () => {
     assert.deepEqual(findings(directory), [])
   })
 })
+

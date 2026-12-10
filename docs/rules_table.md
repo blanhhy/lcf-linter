@@ -29,6 +29,7 @@ npm run docs:rules-table
 | `map/tree-self-parent` | warning | — | all |
 | `map/start-location-unset` | warning | — | all |
 | `commands/unknown-code` | warning | — | all |
+| `commands/call-recursion` | warning | easyrpg: error | all |
 | `commands/param-count-below-min` | warning | — | all |
 | `commands/param-int-range` | warning | — | all |
 | `commands/param-editor-range` | hint | — | all |
@@ -60,6 +61,5 @@ npm run docs:rules-table
 | `reachability/dead-map` | info | — | all |
 | `reachability/dead-page` | info | — | all |
 | `reachability/dead-common-event` | info | — | all |
-| `reachability/call-recursion` | warning | easyrpg: error | all |
 
 Total: 53 rules.

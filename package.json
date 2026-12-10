@@ -14,12 +14,13 @@
   "scripts": {
     "build": "npm run clean && tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.test.json --noEmit",
-    "test": "tsc -p tsconfig.test.json && node --test \"build/tests/**/*.test.js\"",
+    "test": "npm run clean:build && tsc -p tsconfig.test.json && node --test \"build/tests/**/*.test.js\"",
     "matrix": "node scripts/matrix-params.mjs && node scripts/matrix-database.mjs",
     "validate": "node scripts/validate-games.mjs D:\\Games",
     "pack": "npm pack --ignore-scripts",
     "prepack": "npm run build",
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "clean:build": "node -e \"require('node:fs').rmSync('build',{recursive:true,force:true})\"",
     "verify": "npm run build && node scripts/check-dist.mjs && npm test",
     "docs": "npm run docs:rules-table",
     "docs:rules-table": "node scripts/gen-rules-table.mjs"
