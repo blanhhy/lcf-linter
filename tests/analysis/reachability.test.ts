@@ -31,12 +31,21 @@ interface CommonEventSpec {
   commands?: EventCommand[]
 }
 
+interface TroopPageSpec {
+  switchA?: number
+  commands?: EventCommand[]
+}
+
 function fakeProject(
   maps: MapSpec[],
   options: {
     startMap?: number
     commonEvents?: CommonEventSpec[]
     troopCommands?: EventCommand[]
+    troopPages?: TroopPageSpec[]
+    items?: Array<{ type: number; switchId: number }>
+    skills?: Array<{ type: number; switchId: number }>
+    enemies?: Array<{ switchOn?: number; switchOff?: number }>
   } = {},
 ): Project {
   const commonEvents = options.commonEvents ?? []
@@ -53,10 +62,37 @@ function fakeProject(
         switchId: event.switchId ?? 0,
         eventCommands: event.commands ?? [],
       })),
-      troops:
-        options.troopCommands === undefined
-          ? []
-          : [{ id: 1, name: 'T', members: [], pages: [{ id: 1, condition: {}, eventCommands: options.troopCommands }] }],
+      troops: [
+        {
+          id: 1,
+          name: 'T',
+          members: [],
+          pages: (options.troopPages ?? (options.troopCommands === undefined ? [] : [{ commands: options.troopCommands }])).map(
+            (page, index) => ({
+              id: index + 1,
+              condition: {
+                flags: { switchA: page.switchA !== undefined },
+                switchAId: page.switchA ?? 0,
+              },
+              eventCommands: page.commands ?? [],
+            }),
+          ),
+        },
+      ],
+      items: (options.items ?? []).map((item, index) => ({ id: index + 1, type: item.type, switchId: item.switchId })),
+      skills: (options.skills ?? []).map((skill, index) => ({ id: index + 1, type: skill.type, switchId: skill.switchId })),
+      enemies: (options.enemies ?? []).map((enemy, index) => ({
+        id: index + 1,
+        actions: [
+          {
+            kind: 1,
+            switchOn: enemy.switchOn !== undefined,
+            switchOnId: enemy.switchOn ?? 0,
+            switchOff: enemy.switchOff !== undefined,
+            switchOffId: enemy.switchOff ?? 0,
+          },
+        ],
+      })),
     },
     treeMap: {
       start: { partyMapId: options.startMap ?? 1, partyX: 0, partyY: 0 },
@@ -201,6 +237,44 @@ describe('analyzeReachability: pages', () => {
       ],
       { troopCommands: [command(CONTROL_SWITCHES, 0, 42, 42, 0)] },
     )
+    assert.deepEqual(analyzeReachability(project).deadPages, [])
+  })
+
+  it('marks a troop page dead when no command opens its switch', () => {
+    const project = fakeProject([{ id: 1 }], {
+      troopPages: [{ switchA: 42, commands: [command(SHOW_MESSAGE)] }],
+    })
+    const report = analyzeReachability(project)
+    assert.deepEqual(report.deadPages, [
+      {
+        location: { file: 'RPG_RT.ldb', troopId: 1, troopPageId: 1 },
+        reason: 'switch #42 is required to be ON but no command writes it',
+      },
+    ])
+    assert.equal(report.scope({ file: 'RPG_RT.ldb', troopId: 1, troopPageId: 1 }), false)
+  })
+
+  it('keeps a troop page alive when an item of the switch type opens its switch', () => {
+    const project = fakeProject([{ id: 1 }], {
+      troopPages: [{ switchA: 42, commands: [command(SHOW_MESSAGE)] }],
+      items: [{ type: 10, switchId: 42 }],
+    })
+    assert.deepEqual(analyzeReachability(project).deadPages, [])
+  })
+
+  it('ignores an item that is not of the switch type', () => {
+    const project = fakeProject([{ id: 1 }], {
+      troopPages: [{ switchA: 42, commands: [command(SHOW_MESSAGE)] }],
+      items: [{ type: 0, switchId: 42 }],
+    })
+    assert.equal(analyzeReachability(project).deadPages.length, 1)
+  })
+
+  it('keeps a troop page alive when an enemy action opens its switch', () => {
+    const project = fakeProject([{ id: 1 }], {
+      troopPages: [{ switchA: 42, commands: [command(SHOW_MESSAGE)] }],
+      enemies: [{ switchOn: 42 }],
+    })
     assert.deepEqual(analyzeReachability(project).deadPages, [])
   })
 })

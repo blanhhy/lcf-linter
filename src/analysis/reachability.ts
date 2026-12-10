@@ -58,10 +58,17 @@ interface SwitchWrites {
   unresolved: boolean
 }
 
-function requiredSwitchIds(condition: EventPageCondition): number[] {
+/** The switch part of an event page or battle event page condition. */
+interface SwitchCondition {
+  flags: { switchA: boolean; switchB: boolean }
+  switchAId?: number
+  switchBId?: number
+}
+
+function requiredSwitchIds(condition: SwitchCondition): number[] {
   const required: number[] = []
-  if (condition.flags.switchA && (condition.switchAId ?? 0) > 0) required.push(condition.switchAId)
-  if (condition.flags.switchB && (condition.switchBId ?? 0) > 0) required.push(condition.switchBId as number)
+  if (condition.flags?.switchA && (condition.switchAId ?? 0) > 0) required.push(condition.switchAId as number)
+  if (condition.flags?.switchB && (condition.switchBId ?? 0) > 0) required.push(condition.switchBId as number)
   return required
 }
 
@@ -124,8 +131,42 @@ function collectSwitchWrites(project: Project): SwitchWrites {
       if (command.code === CONTROL_SWITCHES) record(command)
     }
   })
+  seedDatabaseSwitchWrites(project, writes)
 
   return writes
+}
+
+/**
+ * Using an item or a skill whose type is "switch operation" opens the switch it
+ * names, and an enemy action can open or close switches when it finishes. Neither
+ * is a command, so the command walk cannot see them; seeding them keeps a switch
+ * that only such a record opens from looking permanently OFF.
+ * liblcf/src/generated/lcf/rpg/item.h:47,122, skill.h:41,93, enemyaction.h:89-92.
+ */
+function seedDatabaseSwitchWrites(project: Project, writes: SwitchWrites): void {
+  const open = (id: number): void => {
+    if (id <= 0) return
+    writes.any.add(id)
+    writes.on.add(id)
+  }
+  const close = (id: number): void => {
+    if (id <= 0) return
+    writes.any.add(id)
+    writes.off.add(id)
+  }
+  const database = project.database
+  if (database === undefined) return
+  // Item.Type_switch / Skill.Type_switch.
+  const ITEM_TYPE_SWITCH = 10
+  const SKILL_TYPE_SWITCH = 3
+  for (const item of database.items ?? []) if (item.type === ITEM_TYPE_SWITCH) open(item.switchId)
+  for (const skill of database.skills ?? []) if (skill.type === SKILL_TYPE_SWITCH) open(skill.switchId)
+  for (const enemy of database.enemies ?? []) {
+    for (const action of enemy.actions ?? []) {
+      if (action.switchOn) open(action.switchOnId)
+      if (action.switchOff) close(action.switchOffId)
+    }
+  }
 }
 
 function canBecomeOn(writes: SwitchWrites, id: number): boolean {
@@ -133,7 +174,7 @@ function canBecomeOn(writes: SwitchWrites, id: number): boolean {
   return writes.on.has(id) || writes.flip.has(id)
 }
 
-function pageDeadReason(condition: EventPageCondition, writes: SwitchWrites): string | undefined {
+function pageDeadReason(condition: SwitchCondition, writes: SwitchWrites): string | undefined {
   for (const id of requiredSwitchIds(condition)) {
     if (canBecomeOn(writes, id)) continue
     if (!writes.any.has(id)) {
@@ -180,6 +221,7 @@ export function analyzeReachability(project: Project): ReachabilityReport {
   let deadPages: DeadPage[] = []
   let deadCommonEvents: DeadCommonEvent[] = []
   let deadPageKeys = new Set<string>()
+  let deadTroopPageKeys = new Set<string>()
   let deadCommonEventIds = new Set<number>()
   const mapScope = new Map<number, Reachability>()
 
@@ -255,6 +297,7 @@ export function analyzeReachability(project: Project): ReachabilityReport {
 
   const switchWrites = collectSwitchWrites(project)
   const maps = project.maps
+  const troops = project.database?.troops ?? []
   const commonEvents = project.database?.commonevents ?? []
 
   const resolveVariable = (variableId: number | undefined): number | undefined => {
@@ -265,19 +308,22 @@ export function analyzeReachability(project: Project): ReachabilityReport {
     return [...values][0]
   }
 
-  // Call Event starts a map event page without checking its conditions
-  // (12330 type 1 by number, type 2 through variables; EasyRPG pushes the page's
-  // commands directly), so a called page runs even when its switch never flips.
-  // Pages and common events reach each other through calls, so both sets are
-  // resolved together until nothing more becomes dead.
+  // Reachability is decided in stages, because each stage has different evidence:
+  //   1. a direct Call Event starts any event page as it is, without evaluating
+  //      the page conditions, so a reachable call proves the page reachable;
+  //   2. a map event page or battle event page that no call reaches is reachable
+  //      only if its own activation condition can hold;
+  //   3. a common event that no call reaches is dead when its trigger is the call
+  //      mode (5); otherwise its switch condition decides.
+  // Calls inside dead content do not count, so the sets settle in a fixpoint.
   for (let round = 0; round < 32; round++) {
     const calledPages = new Set<string>()
     const calledEventPages = new Set<string>()
     const calledCommonEvents = new Set<number>()
     // A Call Event whose event id or page number sits in a variable has no
     // readable target. Inside a map page the call can only address that map;
-    // inside a common event or a troop page the current map is unknown, so any
-    // page could be reached.
+    // inside a common event or a battle event page the current map is unknown,
+    // so any page could be reached.
     const dynamicCallMaps = new Set<number>()
     let dynamicCallAnywhere = false
 
@@ -318,8 +364,11 @@ export function analyzeReachability(project: Project): ReachabilityReport {
         }
       }
     }
-    for (const troop of project.database?.troops ?? []) {
-      for (const page of troop.pages) scan(page.eventCommands, undefined)
+    for (const troop of troops) {
+      troop.pages.forEach((page, index) => {
+        if (deadTroopPageKeys.has(troopPageKey(troop.id, index + 1))) return
+        scan(page.eventCommands, undefined)
+      })
     }
     for (const commonEvent of commonEvents) {
       if (deadCommonEventIds.has(commonEvent.id)) continue
@@ -328,17 +377,22 @@ export function analyzeReachability(project: Project): ReachabilityReport {
 
     const nextDeadPageKeys = new Set<string>()
     const nextDeadPages: DeadPage[] = []
+
+    // Stage 2 for map event pages.
     for (const map of maps) {
       if (mapScope.get(map.mapId) === false) continue
       for (const event of map.unit.events) {
         event.pages.forEach((page, index) => {
           // An empty page is a free slot, not content that was lost.
           if (page.eventCommands.length === 0) return
+          // Stage 1: a reachable call proves the page reachable, and a call whose
+          // target sits in a variable proves nothing, so it must not be reported.
           if (dynamicCallAnywhere || dynamicCallMaps.has(map.mapId)) return
-          const reason = pageDeadReason(page.condition, switchWrites)
-          if (reason === undefined) return
           if (calledPages.has(`${map.mapId}|${event.id}|${index + 1}`)) return
           if (calledEventPages.has(`${event.id}|${index + 1}`)) return
+          // Stage 2: the page runs only when its own condition can hold.
+          const reason = pageDeadReason(page.condition, switchWrites)
+          if (reason === undefined) return
           nextDeadPageKeys.add(pageKey(map.mapId, event.id, page.id))
           nextDeadPages.push({
             location: { file: map.fileName, mapId: map.mapId, eventId: event.id, pageId: page.id },
@@ -348,23 +402,41 @@ export function analyzeReachability(project: Project): ReachabilityReport {
       }
     }
 
+    // Stage 2 for battle event pages. No command calls one, so only the
+    // condition matters; conditions other than switches cannot be decided.
+    const nextDeadTroopPageKeys = new Set<string>()
+    for (const troop of troops) {
+      troop.pages.forEach((page, index) => {
+        if (page.eventCommands.length === 0) return
+        if (page.condition === undefined) return
+        const reason = pageDeadReason(page.condition, switchWrites)
+        if (reason === undefined) return
+        nextDeadTroopPageKeys.add(troopPageKey(troop.id, index + 1))
+        nextDeadPages.push({
+          location: { file: 'RPG_RT.ldb', troopId: troop.id, troopPageId: index + 1 },
+          reason,
+        })
+      })
+    }
+
+    // Stage 3 for common events.
     const nextDeadCommonEventIds = new Set<number>()
     const nextDeadCommonEvents: DeadCommonEvent[] = []
     for (const commonEvent of commonEvents) {
+      // Stage 1: a Call Event reaches a common event whatever its trigger says.
       if (calledCommonEvents.has(commonEvent.id)) continue
       // Common events live in slots: the editor hands out a fixed number and
       // authors leave the unused ones empty. An empty slot is not content.
       if (commonEvent.eventCommands.length === 0) continue
       let reason: string | undefined
       if (commonEvent.trigger === TRIGGER_CALL) {
-        reason =
-          'its trigger is "none" in the editor, so it only runs when a Call Event (12330/1005) reaches it, and none does'
+        reason = 'its trigger is the call mode (5), which only runs when a Call Event reaches it, and none does'
       } else if (
         commonEvent.switchFlag &&
         commonEvent.switchId > 0 &&
         !canBecomeOn(switchWrites, commonEvent.switchId)
       ) {
-        reason = `its trigger needs switch #${commonEvent.switchId} to be ON, no command turns it on, and no Call Event reaches it`
+        reason = `no Call Event reaches it, and its trigger switch #${commonEvent.switchId} never turns on`
       }
       if (reason === undefined) continue
       nextDeadCommonEventIds.add(commonEvent.id)
@@ -373,11 +445,14 @@ export function analyzeReachability(project: Project): ReachabilityReport {
 
     const samePages =
       nextDeadPageKeys.size === deadPageKeys.size &&
-      [...nextDeadPageKeys].every((key) => deadPageKeys.has(key))
+      [...nextDeadPageKeys].every((key) => deadPageKeys.has(key)) &&
+      nextDeadTroopPageKeys.size === deadTroopPageKeys.size &&
+      [...nextDeadTroopPageKeys].every((key) => deadTroopPageKeys.has(key))
     const sameCommonEvents =
       nextDeadCommonEventIds.size === deadCommonEventIds.size &&
       [...nextDeadCommonEventIds].every((id) => deadCommonEventIds.has(id))
     deadPageKeys = nextDeadPageKeys
+    deadTroopPageKeys = nextDeadTroopPageKeys
     deadCommonEventIds = nextDeadCommonEventIds
     deadPages = nextDeadPages
     deadCommonEvents = nextDeadCommonEvents
@@ -400,6 +475,13 @@ export function analyzeReachability(project: Project): ReachabilityReport {
         return false
       }
       if (location.commonEventId !== undefined && deadCommonEventIds.has(location.commonEventId)) return false
+      if (
+        location.troopId !== undefined &&
+        location.troopPageId !== undefined &&
+        deadTroopPageKeys.has(troopPageKey(location.troopId, location.troopPageId))
+      ) {
+        return false
+      }
       return true
     },
     deadMaps,
@@ -410,6 +492,10 @@ export function analyzeReachability(project: Project): ReachabilityReport {
 
 function pageKey(mapId: number, eventId: number, pageId: number): string {
   return `${mapId}|${eventId}|${pageId}`
+}
+
+function troopPageKey(troopId: number, pageNumber: number): string {
+  return `${troopId}|${pageNumber}`
 }
 
 const cache = new WeakMap<Project, ReachabilityReport>()
