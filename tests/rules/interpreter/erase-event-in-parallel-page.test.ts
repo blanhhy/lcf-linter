@@ -22,8 +22,8 @@ after(() => {
 const RULE_ID = 'interpreter/erase-event-in-parallel-page'
 const PARALLEL = 4
 
-function command(code: number, parameters: number[] = []): EventCommand {
-  return { code, indent: 0, string: '', parameters }
+function command(code: number, parameters: number[] = [], indent = 0): EventCommand {
+  return { code, indent, string: '', parameters }
 }
 
 function withPage(trigger: number, commands: EventCommand[]) {
@@ -102,12 +102,22 @@ describe(RULE_ID, () => {
     assert.equal(diagnostics.length, 1)
     assert.equal(diagnostics[0]?.location?.commandIndex, 1)
   })
-  it('stays silent when the erase ends the last block of the page', () => {
+  it('asks for an explicit end when the erase ends its block', () => {
     const directory = makeProjectDir()
-    writeSyntheticProject(directory, '2k3', undefined, withPage(PARALLEL, [command(12010), command(12320), command(10), command(22011)]))
-    assert.deepEqual(
-      lintProject(directory, { encoding: 'cp932' }).diagnostics.filter((d) => d.ruleId === RULE_ID),
-      [],
+    writeSyntheticProject(
+      directory,
+      '2k3',
+      undefined,
+      withPage(PARALLEL, [command(12010), command(12320, [], 1), command(10, [], 1), command(22011)]),
+    )
+    const diagnostics = lintProject(directory, { encoding: 'cp932', runtime: 'easyrpg' }).diagnostics.filter(
+      (d) => d.ruleId === RULE_ID,
+    )
+    assert.equal(diagnostics.length, 1)
+    assert.equal(diagnostics[0]?.severity, 'hint')
+    assert.equal(
+      diagnostics[0]?.message,
+      'map #1 event #1 page #1 command #1 ends its block in a page that runs in parallel; Erase Event stops such a page, so write End Event Processing after it to show that this is intended',
     )
   })
   it('stays silent when the page is not parallel', () => {
@@ -121,6 +131,8 @@ describe(RULE_ID, () => {
     }
   })
 })
+
+
 
 
 

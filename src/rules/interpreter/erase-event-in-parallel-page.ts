@@ -2,11 +2,11 @@ import type { Finding, Rule } from '../types.js'
 import { describeLocation } from '../commands/walk.js'
 
 const ERASE_EVENT_CODE = 12320
+const END_EVENT_PROCESSING = 12310
 /**
  * Commands that belong to the page structure rather than to its work: the end
- * marker the editor writes for every block body, the closers of every block
- * family, End Event Processing and comments. Reaching one of them means the
- * block that holds the erase has ended, not that the page went on.
+ * marker the editor writes for every block body, the branch markers and the
+ * closers of every block family, and comments.
  */
 const STRUCTURE = new Set([
   10,
@@ -30,17 +30,29 @@ const STRUCTURE = new Set([
   23310,
   23311,
 ])
-const END_EVENT_PROCESSING = 12310
+
+const COMMENT_CODES = new Set([12410, 22410])
 
 /** EventPageTrigger.parallel. */
 const PARALLEL_TRIGGER = 4
 
-function continuesAfter(commands: readonly { code: number }[], after: number): boolean {
+type Tail = 'pageEnd' | 'explicitEnd' | 'blockEnd' | 'continues'
+
+function tailAfter(commands: readonly { code: number; indent: number }[], after: number): Tail {
+  const indent = commands[after]?.indent ?? 0
+  let sawStructure = false
   for (const command of commands.slice(after + 1)) {
-    if (STRUCTURE.has(command.code)) continue
-    return command.code !== END_EVENT_PROCESSING
+    if (COMMENT_CODES.has(command.code)) continue
+    if (STRUCTURE.has(command.code)) {
+      sawStructure = true
+      continue
+    }
+    if (command.code === END_EVENT_PROCESSING) {
+      return sawStructure && indent > 0 ? 'blockEnd' : 'explicitEnd'
+    }
+    return 'continues'
   }
-  return false
+  return sawStructure && indent > 0 ? 'blockEnd' : 'pageEnd'
 }
 
 /**
@@ -60,7 +72,8 @@ export const eraseEventInParallelPage: Rule = {
           if (page.trigger !== PARALLEL_TRIGGER) continue
           page.eventCommands.forEach((command, commandIndex) => {
             if (command.code !== ERASE_EVENT_CODE) return
-            if (!continuesAfter(page.eventCommands, commandIndex)) return
+            const tail = tailAfter(page.eventCommands, commandIndex)
+            if (tail === 'pageEnd' || tail === 'explicitEnd') return
             const location = {
               file: map.fileName,
               mapId: map.mapId,
@@ -68,8 +81,17 @@ export const eraseEventInParallelPage: Rule = {
               pageId: page.id,
               commandIndex,
             }
+            const where = describeLocation(location)
+            if (tail === 'blockEnd') {
+              findings.push({
+                message: `${where} ends its block in a page that runs in parallel; Erase Event stops such a page, so write End Event Processing after it to show that this is intended`,
+                location,
+                severity: 'hint',
+              })
+              return
+            }
             findings.push({
-              message: `${describeLocation(location)} is in a page that runs in parallel; Erase Event ends that page rather than only removing the event, so any command after it is skipped`,
+              message: `${where} is in a page that runs in parallel; Erase Event ends that page rather than only removing the event, so any command after it is skipped`,
               location,
             })
           })
@@ -79,5 +101,3 @@ export const eraseEventInParallelPage: Rule = {
     return findings
   },
 }
-
-
