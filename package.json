@@ -1,16 +1,35 @@
 {
   "name": "lcflint",
-  "version": "0.0.1",
-  "description": "Static analyzer for RPG Maker 2000/2003 LCF projects",
   "type": "module",
+  "version": "0.1.0",
+  "description": "Static analyzer for RPG Maker 2000/2003 LCF projects",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/blanhhy/lcf-linter.git"
+  },
+  "homepage": "https://github.com/blanhhy/lcf-linter#readme",
+  "bugs": "https://github.com/blanhhy/lcf-linter/issues",
+  "keywords": [
+    "lcf",
+    "linter",
+    "rpg-maker-2000",
+    "rpg-maker-2003",
+    "easyrpg",
+    "lmu",
+    "ldb",
+    "lmt",
+    "cli"
+  ],
+  "license": "MIT",
+  "files": [
+    "dist",
+    "README_zh.md"
+  ],
   "main": "dist/src/index.js",
   "types": "dist/src/index.d.ts",
   "bin": {
     "lcflint": "dist/src/cli.js"
   },
-  "files": [
-    "dist"
-  ],
   "scripts": {
     "build": "npm run clean && tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.test.json --noEmit",
@@ -28,7 +47,6 @@
   "engines": {
     "node": ">=20"
   },
-  "license": "MIT",
   "devDependencies": {
     "@types/node": "^20.19.43",
     "typescript": "^5.9.3"
