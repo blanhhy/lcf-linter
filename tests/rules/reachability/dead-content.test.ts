@@ -71,6 +71,59 @@ describe('reachability rules', () => {
     assert.match(findings[0]?.message ?? '', /common event #1 "orphan" never runs/)
   })
 
+  it('keeps a switch-triggered common event that a command calls directly', () => {
+    const directory = makeProjectDir()
+    writeSyntheticProject(directory, '2k', (database: Database) => {
+      database.commonevents = [
+        {
+          ...defaultRecord('CommonEvent', '2k'),
+          id: 1,
+          name: 'kept',
+          trigger: 1,
+          switchFlag: true,
+          switchId: 42,
+          eventCommands: [command(SHOW_MESSAGE)],
+        },
+      ] as Database['commonevents']
+    }, (map) => {
+      const page = map.events[0]?.pages[0]
+      if (page === undefined) return
+      page.eventCommands = [command(12330, [0, 1])]
+    })
+    const findings = project(directory).filter(
+      (diagnostic) => diagnostic.ruleId === 'reachability/dead-common-event',
+    )
+    assert.deepEqual(findings, [])
+  })
+
+  it('counts a call only when the caller can run', () => {
+    const directory = makeProjectDir()
+    writeSyntheticProject(directory, '2k', (database: Database) => {
+      database.commonevents = [
+        {
+          ...defaultRecord('CommonEvent', '2k'),
+          id: 1,
+          name: 'called from dead code',
+          trigger: 0,
+          switchFlag: false,
+          switchId: 0,
+          eventCommands: [command(SHOW_MESSAGE)],
+        },
+      ] as Database['commonevents']
+    }, (map) => {
+      const page = map.events[0]?.pages[0]
+      if (page === undefined) return
+      page.condition.flags.switchA = true
+      page.condition.switchAId = 7
+      page.eventCommands = [command(12330, [0, 1])]
+    })
+    const findings = project(directory).filter(
+      (diagnostic) => diagnostic.ruleId === 'reachability/dead-common-event',
+    )
+    assert.equal(findings.length, 1)
+    assert.match(findings[0]?.message ?? '', /common event #1 "called from dead code" never runs/)
+  })
+
   it('reports nothing for a project whose content is reachable', () => {
     const directory = makeProjectDir()
     writeSyntheticProject(directory)
@@ -97,4 +150,5 @@ describe('reachability rules', () => {
     assert.doesNotMatch(diagnostics[0]?.message ?? '', /unreachable code/)
   })
 })
+
 

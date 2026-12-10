@@ -267,39 +267,67 @@ export function analyzeReachability(project: Project): ReachabilityReport {
     }
   }
 
-  // Common events: trigger 0 is "called only", so an un-called one never runs.
-  const calledIds = new Set<number>()
-  walkCommandLists(project, (_location, commands) => {
-    for (const command of commands) {
-      if (command.code === CALL_EVENT && command.parameters[0] === CALL_EVENT_COMMON_EVENT) {
-        const id = command.parameters[1]
-        if (id !== undefined) calledIds.add(id)
-      } else if (command.code === CALL_COMMON_EVENT) {
-        const id = command.parameters[0]
-        if (id !== undefined) calledIds.add(id)
+  // Common events: Call Event (12330/1005) reaches a common event whatever its
+  // trigger says, so a direct call keeps it alive. Only content that can run
+  // counts as a caller, and a common event that is itself dead cannot call.
+  const commonEvents = project.database?.commonevents ?? []
+  const liveCommonEvents = new Set(commonEvents.map((commonEvent) => commonEvent.id))
+  let dead = new Map<number, string>()
+  for (let round = 0; round <= commonEvents.length; round++) {
+    const calledIds = new Set<number>()
+    const collect = (commands: readonly EventCommand[]): void => {
+      for (const command of commands) {
+        if (command.code === CALL_EVENT && command.parameters[0] === CALL_EVENT_COMMON_EVENT) {
+          const id = command.parameters[1]
+          if (id !== undefined) calledIds.add(id)
+        } else if (command.code === CALL_COMMON_EVENT) {
+          const id = command.parameters[0]
+          if (id !== undefined) calledIds.add(id)
+        }
       }
     }
-  })
-
-  for (const commonEvent of project.database?.commonevents ?? []) {
-    if (commonEvent.trigger === 0) {
-      if (calledIds.has(commonEvent.id)) continue
-      deadCommonEvents.push({
-        id: commonEvent.id,
-        name: commonEvent.name,
-        reason: 'trigger is "called by event" and no Call Event (12330/1005) references it',
-      })
-      deadCommonEventIds.add(commonEvent.id)
-      continue
+    for (const map of project.maps) {
+      if (mapScope.get(map.mapId) === false) continue
+      for (const event of map.unit.events) {
+        for (const page of event.pages) {
+          if (deadPageKeys.has(pageKey(map.mapId, event.id, page.id))) continue
+          collect(page.eventCommands)
+        }
+      }
     }
-    if (!commonEvent.switchFlag || commonEvent.switchId <= 0) continue
-    if (canBecomeOn(switchWrites, commonEvent.switchId)) continue
-    deadCommonEvents.push({
-      id: commonEvent.id,
-      name: commonEvent.name,
-      reason: `its trigger needs switch #${commonEvent.switchId} to be ON but no command turns it on`,
-    })
-    deadCommonEventIds.add(commonEvent.id)
+    for (const troop of project.database?.troops ?? []) {
+      for (const page of troop.pages) collect(page.eventCommands)
+    }
+    for (const commonEvent of commonEvents) {
+      if (!liveCommonEvents.has(commonEvent.id)) continue
+      collect(commonEvent.eventCommands)
+    }
+
+    const next = new Map<number, string>()
+    for (const commonEvent of commonEvents) {
+      if (calledIds.has(commonEvent.id)) continue
+      if (commonEvent.trigger === 0) {
+        next.set(commonEvent.id, 'trigger is "called by event" and no Call Event (12330/1005) references it')
+        continue
+      }
+      if (!commonEvent.switchFlag || commonEvent.switchId <= 0) continue
+      if (canBecomeOn(switchWrites, commonEvent.switchId)) continue
+      next.set(commonEvent.id, `its trigger needs switch #${commonEvent.switchId} to be ON but no command turns it on`)
+    }
+
+    const stable = next.size === dead.size && [...next].every(([id, reason]) => dead.get(id) === reason)
+    dead = next
+    if (stable) break
+    for (const commonEvent of commonEvents) {
+      if (dead.has(commonEvent.id)) liveCommonEvents.delete(commonEvent.id)
+      else liveCommonEvents.add(commonEvent.id)
+    }
+  }
+
+  for (const [id, reason] of dead) {
+    const commonEvent = commonEvents.find((candidate) => candidate.id === id)
+    deadCommonEvents.push({ id, name: commonEvent?.name ?? '', reason })
+    deadCommonEventIds.add(id)
   }
 
   return {
