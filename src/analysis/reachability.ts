@@ -332,6 +332,8 @@ export function analyzeReachability(project: Project): ReachabilityReport {
       if (mapScope.get(map.mapId) === false) continue
       for (const event of map.unit.events) {
         event.pages.forEach((page, index) => {
+          // An empty page is a free slot, not content that was lost.
+          if (page.eventCommands.length === 0) return
           if (dynamicCallAnywhere || dynamicCallMaps.has(map.mapId)) return
           const reason = pageDeadReason(page.condition, switchWrites)
           if (reason === undefined) return
@@ -350,6 +352,9 @@ export function analyzeReachability(project: Project): ReachabilityReport {
     const nextDeadCommonEvents: DeadCommonEvent[] = []
     for (const commonEvent of commonEvents) {
       if (calledCommonEvents.has(commonEvent.id)) continue
+      // Common events live in slots: the editor hands out a fixed number and
+      // authors leave the unused ones empty. An empty slot is not content.
+      if (commonEvent.eventCommands.length === 0) continue
       let reason: string | undefined
       if (commonEvent.trigger === TRIGGER_CALL) {
         reason =

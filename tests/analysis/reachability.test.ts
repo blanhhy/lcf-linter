@@ -164,7 +164,7 @@ describe('analyzeReachability: pages', () => {
   it('keeps the page alive when some command switches that switch ON', () => {
     const project = fakeProject([
       { id: 1, pages: [{ commands: [command(TELEPORT, 2), command(CONTROL_SWITCHES, 0, 42, 42, 0)] }] },
-      { id: 2, pages: [{ switchA: 42 }] },
+      { id: 2, pages: [{ switchA: 42, commands: [command(SHOW_MESSAGE)] }] },
     ])
     assert.deepEqual(analyzeReachability(project).deadPages, [])
   })
@@ -179,7 +179,7 @@ describe('analyzeReachability: pages', () => {
   it('marks the page dead when only OFF writes exist', () => {
     const project = fakeProject([
       { id: 1, pages: [{ commands: [command(TELEPORT, 2), command(CONTROL_SWITCHES, 0, 42, 42, 1)] }] },
-      { id: 2, pages: [{ switchA: 42 }] },
+      { id: 2, pages: [{ switchA: 42, commands: [command(SHOW_MESSAGE)] }] },
     ])
     const report = analyzeReachability(project)
     assert.match(report.deadPages[0]?.reason ?? '', /only OFF writes exist/)
@@ -188,7 +188,7 @@ describe('analyzeReachability: pages', () => {
   it('reports nothing when the switch write cannot be resolved statically', () => {
     const project = fakeProject([
       { id: 1, pages: [{ commands: [command(CONTROL_SWITCHES, 2, 1, 1, 1)] }] },
-      { id: 2, pages: [{ switchA: 42 }] },
+      { id: 2, pages: [{ switchA: 42, commands: [command(SHOW_MESSAGE)] }] },
     ])
     assert.deepEqual(analyzeReachability(project).deadPages, [])
   })
@@ -197,7 +197,7 @@ describe('analyzeReachability: pages', () => {
     const project = fakeProject(
       [
         { id: 1, pages: [{ commands: [command(TELEPORT, 2)] }] },
-        { id: 2, pages: [{ switchA: 42 }] },
+        { id: 2, pages: [{ switchA: 42, commands: [command(SHOW_MESSAGE)] }] },
       ],
       { troopCommands: [command(CONTROL_SWITCHES, 0, 42, 42, 0)] },
     )
@@ -228,7 +228,7 @@ describe('analyzeReachability: common events', () => {
 
   it('marks a switched auto-run common event dead when the switch never turns on', () => {
     const project = fakeProject([{ id: 1 }], {
-      commonEvents: [{ trigger: 1, switchFlag: true, switchId: 9 }],
+      commonEvents: [{ trigger: 1, switchFlag: true, switchId: 9, commands: [command(SHOW_MESSAGE)] }],
     })
     const report = analyzeReachability(project)
     assert.deepEqual(
