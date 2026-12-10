@@ -43,12 +43,12 @@ describe('reachability rules', () => {
     })
     const findings = project(directory).filter((diagnostic) => diagnostic.ruleId === 'reachability/dead-page')
     assert.equal(findings.length, 1)
-    assert.equal(findings[0]?.severity, 'hint')
+    assert.equal(findings[0]?.severity, 'info')
     assert.deepEqual(findings[0]?.location, { file: 'Map0001.lmu', mapId: 1, eventId: 1, pageId: 1 })
     assert.match(findings[0]?.message ?? '', /never become active/)
   })
 
-  it('reports a call-only common event nothing calls as a hint', () => {
+  it('reports a call-only common event nothing calls as info', () => {
     const directory = makeProjectDir()
     writeSyntheticProject(directory, '2k', (database: Database) => {
       database.commonevents = [
@@ -67,7 +67,7 @@ describe('reachability rules', () => {
       (diagnostic) => diagnostic.ruleId === 'reachability/dead-common-event',
     )
     assert.equal(findings.length, 1)
-    assert.equal(findings[0]?.severity, 'hint')
+    assert.equal(findings[0]?.severity, 'info')
     assert.match(findings[0]?.message ?? '', /common event #1 "orphan" never runs/)
   })
 
@@ -97,3 +97,4 @@ describe('reachability rules', () => {
     assert.doesNotMatch(diagnostics[0]?.message ?? '', /unreachable code/)
   })
 })
+

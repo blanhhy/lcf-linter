@@ -57,9 +57,9 @@ npm run docs:rules-table
 | `blocks/indent-mismatch` | hint | — | all |
 | `blocks/orphan-continuation` | hint | — | all |
 | `blocks/end-placement` | warning | — | all |
-| `reachability/dead-map` | hint | — | all |
-| `reachability/dead-page` | hint | — | all |
-| `reachability/dead-common-event` | hint | — | all |
+| `reachability/dead-map` | info | — | all |
+| `reachability/dead-page` | info | — | all |
+| `reachability/dead-common-event` | info | — | all |
 | `reachability/call-recursion` | warning | easyrpg: error | all |
 
 Total: 53 rules.

@@ -2,13 +2,13 @@ import type { Finding, Rule } from '../types.js'
 import { getReachability } from '../../analysis/reachability.js'
 import { describeLocation } from '../commands/walk.js'
 
-// Dead content is a hint, not a defect: nothing in it can raise a runtime error,
-// and it is not an editor rule violation either. The value is telling the author
-// that some picture/event/switch work is simply never seen. Diagnostics raised
-// inside dead content are separately capped at warning by runRules.
+// Dead content is information, not a defect: nothing in it can raise a runtime
+// error, and it is not an editor rule violation either. The value is telling the
+// author that some picture/event/switch work is simply never seen. Diagnostics
+// raised inside dead content are separately capped at warning by runRules.
 export const deadMap: Rule = {
   id: 'reachability/dead-map',
-  defaultSeverity: 'hint',
+  defaultSeverity: 'info',
   check: (project) => {
     const findings: Finding[] = []
     for (const map of getReachability(project).deadMaps) {
@@ -24,7 +24,7 @@ export const deadMap: Rule = {
 
 export const deadPage: Rule = {
   id: 'reachability/dead-page',
-  defaultSeverity: 'hint',
+  defaultSeverity: 'info',
   check: (project) => {
     const findings: Finding[] = []
     for (const page of getReachability(project).deadPages) {
@@ -39,7 +39,7 @@ export const deadPage: Rule = {
 
 export const deadCommonEvent: Rule = {
   id: 'reachability/dead-common-event',
-  defaultSeverity: 'hint',
+  defaultSeverity: 'info',
   check: (project) => {
     const findings: Finding[] = []
     for (const dead of getReachability(project).deadCommonEvents) {
@@ -51,3 +51,4 @@ export const deadCommonEvent: Rule = {
     return findings
   },
 }
+
