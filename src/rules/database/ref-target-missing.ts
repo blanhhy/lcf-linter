@@ -20,6 +20,7 @@ export const refTargetMissing: Rule = {
     const usage = getUsage(project)
     const findings: Finding[] = []
     for (const field of DATABASE_REFS) {
+      if (field.reportMissing === false) continue
       const targets = idsOf(database, field.target)
       for (const record of recordsOf(database, field.source)) {
         const label = 'id' in record ? `${field.source} #${String(record.id)}` : field.source

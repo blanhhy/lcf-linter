@@ -80,6 +80,13 @@ export interface RefField {
   aggregate?: boolean
   /** Appended to every finding of this field, for states the editor itself produces. */
   note?: string
+  /**
+   * False when the editor keeps the stale id after the target record is deleted and
+   * the runtime copes with it (the field shows "None"). Such a value is a normal
+   * editor state, so it is not diagnosed; the field stays in the table for usage
+   * analysis.
+   */
+  reportMissing?: boolean
   read: (record: Record<string, any>, database: Database) => RefValue[]
 }
 
@@ -122,18 +129,19 @@ export const DATABASE_REFS: readonly RefField[] = [
   {
     source: 'actors',
     target: 'items',
-    // The editor shows a deleted item as "None" and only rewrites the id when the
-    // equipment field is edited again, so a dangling initial-equipment id is a
-    // state the editor itself produces (observed in the initial-equipment dialog
-    // of a project whose items were deleted). Hint, not warning.
+    // Deleting an item leaves the stale id here; the editor shows "None" and the
+    // runtime copes, so this is a normal editor state and is not diagnosed.
     dereferenced: false,
-    note: 'the editor shows a deleted item as None here and keeps the stale id until this field is edited again',
+    reportMissing: false,
     read: (actor) => EQUIPMENT_SLOTS.flatMap((slot) => one(`initialEquipment.${slot}`, actor.initialEquipment[slot])),
   },
   {
     source: 'actors',
     target: 'skills',
-    dereferenced: true,
+    // Same lazy cleanup as initial equipment: deleting a skill leaves the learned
+    // entry, which the editor displays as an empty name and the runtime ignores.
+    dereferenced: false,
+    reportMissing: false,
     read: (actor) => learned(actor.skills),
   },
   {
@@ -146,12 +154,17 @@ export const DATABASE_REFS: readonly RefField[] = [
     source: 'actors',
     target: 'battleranimations',
     dereferenced: false,
+    // The 2k3 default id survives an emptied battler-animation table; the runtime
+    // falls back to the default pose.
+    reportMissing: false,
     read: (actor) => one('battlerAnimation', actor.battlerAnimation),
   },
   {
     source: 'classes',
     target: 'skills',
-    dereferenced: true,
+    dereferenced: false,
+    // Learned-skill list on a class, same lazy cleanup as the actor list.
+    reportMissing: false,
     read: (klass) => learned(klass.skills),
   },
   {
@@ -182,6 +195,9 @@ export const DATABASE_REFS: readonly RefField[] = [
     source: 'items',
     target: 'animations',
     dereferenced: false,
+    // Deleting an animation leaves the item's animation id; the editor shows the
+    // empty entry and the runtime draws nothing.
+    reportMissing: false,
     read: (item) => one('animationId', item.animationId),
   },
   {

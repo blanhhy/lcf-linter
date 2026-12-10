@@ -34,19 +34,15 @@ describe(RULE_ID, () => {
     assert.deepEqual(lintProject(directory, { encoding: 'cp932' }).diagnostics, [])
   })
 
-  it('reports a hint when an actor initial equipment points to a deleted item', () => {
+  it('says nothing when an actor initial equipment points to a deleted item', () => {
     const directory = makeProjectDir()
     writeSyntheticProject(directory, '2k', (database) => {
       const [actor] = database.actors
       if (actor !== undefined) actor.initialEquipment.weaponId = 99
     })
-    const { diagnostics } = lintProject(directory, { encoding: 'cp932' })
-    assert.equal(diagnostics.length, 1)
-    const [diagnostic] = diagnostics
-    assert.equal(diagnostic?.ruleId, RULE_ID)
-    assert.equal(diagnostic?.severity, 'hint')
-    assert.match(diagnostic?.message ?? '', /initialEquipment\.weaponId refers to items #99/)
-    assert.match(diagnostic?.message ?? '', /the editor shows a deleted item as None/)
+    // The editor itself leaves the stale id behind and shows "None", so this is a
+    // normal editor state, not a diagnostic.
+    assert.deepEqual(lintProject(directory, { encoding: 'cp932' }).diagnostics, [])
   })
 
   it('reports a hint for a skill animation that does not exist', () => {

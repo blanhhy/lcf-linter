@@ -94,30 +94,36 @@ describe('database/unused-record', () => {
     assert.match(actors.message, /and 3 more/)
   })
 
-  it('downgrades a missing initial-equipment warning on an unused actor to info', () => {
-    const missingEquipment = { ...base<Database['actors'][number]>('Actor', '2k3').initialEquipment, weaponId: 99 }
-    const project = load('unused-record-gate', '2k3', (database) => {
-      database.actors = [
-        actor('2k3', 1, 'Hero', { initialEquipment: missingEquipment }),
-        actor('2k3', 2, 'Ghost', { initialEquipment: missingEquipment }),
-      ]
-    })
+  it('downgrades a dangling item skill on an unused item to info', () => {
+    const missingSkill = { type: 7, skillId: 99 }
+    const project = load(
+      'unused-record-gate',
+      '2k3',
+      (database) => {
+        database.items = [
+          { ...base<Database['items'][number]>('Item', '2k3'), id: 1, name: 'Used', ...missingSkill },
+          { ...base<Database['items'][number]>('Item', '2k3'), id: 2, name: 'Ghost', ...missingSkill },
+        ]
+      },
+      (map) => {
+        map.events[0]?.pages[0]?.eventCommands.push({
+          ...base<EventCommand>('EventCommand', '2k3'),
+          code: 10320,
+          parameters: [1, 0, 1, 1],
+        })
+      },
+    )
     const findings = [...refTargetMissing.check(project, { runtime: runtimeOfEngine(project.engine) })] as Finding[]
-    const hero = findings.find((finding) => finding.message.startsWith('actors #1:'))
-    const ghost = findings.find((finding) => finding.message.startsWith('actors #2:'))
-    assert.ok(hero)
+    const used = findings.find((finding) => finding.message.startsWith('items #1:'))
+    const ghost = findings.find((finding) => finding.message.startsWith('items #2:'))
+    assert.ok(used)
     assert.ok(ghost)
-    assert.equal(hero.severity, 'hint')
-    assert.doesNotMatch(hero.message, /\[unused record\]/)
+    assert.equal(used.severity, 'warning')
+    assert.doesNotMatch(used.message, /\[unused record\]/)
     assert.equal(ghost.severity, 'info')
     assert.match(ghost.message, /\[unused record\]/)
-    // The message wording is unchanged apart from the record label and marker.
-    const strip = (message: string): string =>
-      message
-        .replace(/^actors #\d+: /, '')
-        .replace(' [unused record]', '')
-        .replace('; the editor shows a deleted item as None here and keeps the stale id until this field is edited again', '')
-    assert.equal(strip(ghost.message), strip(hero.message))
+    const strip = (message: string): string => message.replace(/^items #\d+: /, '').replace(' [unused record]', '')
+    assert.equal(strip(ghost.message), strip(used.message))
   })
 
   it('downgrades an out-of-range field on an unused record to info', () => {
