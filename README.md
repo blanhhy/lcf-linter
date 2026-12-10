@@ -7,39 +7,20 @@ A static analysis tool for RPG Maker 2000 / 2003 projects. Runs on Node.js witho
 ## Usage
 
 ```sh
-npm install
-npm run build
-
 # Text report (encoding must be specified)
-node dist/src/cli.js "D:\Games\SomeGame" --encoding 932
+npx lcflint "path/to/game" --encoding 932
 
 # JSON (for consumption by other tools)
-node dist/src/cli.js "D:\Games\SomeGame" --encoding 932 --format json
+npx lcflint "path/to/game" --encoding 932 --format json
 
 # Specify the runtime and engine
-node dist/src/cli.js "D:\Games\SomeGame" --encoding 932 --runtime easyrpg
-node dist/src/cli.js "D:\Games\SomeGame" --encoding 932 --engine 2k --runtime rpg_rt_2k
+npx lcflint "path/to/game" --encoding 932 --runtime easyrpg
+npx lcflint "path/to/game" --encoding 932 --engine 2k --runtime rpg_rt_2k
 ```
 
 `--encoding` is required. It accepts code page numbers (`932`, `936`, `65001`) or `iconv-lite` names (`shift_jis`, `gbk`, `utf8`).
 
 Exit codes: `0` no errors, `1` invalid arguments or configuration, `2` one or more errors found.
-
-## Configuration
-
-lcflint automatically reads `.lcflint.json` from the project directory. Use it to disable rules or override their severity:
-
-```json
-{
-  "disable": ["reachability/dead-page"],
-  "severity": { "commands/message-line-too-long": "hint" }
-}
-```
-
-- `disable`: rule IDs to skip completely.
-- `severity`: severity overrides (`error`, `warning`, `hint`, or `info`).
-- Unknown keys, rule IDs, and severity values produce errors rather than being ignored, so typos cannot silently disable a rule.
-- `--disable a,b` adds `a` and `b` to `disable`; `--no-config` ignores the file and uses only command-line configuration.
 
 ## Severity levels
 
@@ -73,6 +54,22 @@ All diagnostics are enabled by default. Use comments in an event page to disable
 @diag <enable|disable|disable-next-line>[: ID1, ID2, ...]
 ```
 
+## Configuration
+
+lcflint automatically reads `.lcflint.json` from the project directory. Use it to disable rules or override their severity:
+
+```json
+{
+  "disable": ["reachability/dead-page"],
+  "severity": { "commands/message-line-too-long": "hint" }
+}
+```
+
+- `disable`: rule IDs to skip completely.
+- `severity`: severity overrides (`error`, `warning`, `hint`, or `info`).
+- Unknown keys, rule IDs, and severity values produce errors rather than being ignored, so typos cannot silently disable a rule.
+- `--disable a,b` adds `a` and `b` to `disable`; `--no-config` ignores the file and uses only command-line configuration.
+
 ## Library
 
 ```ts
@@ -80,13 +77,13 @@ import { lintProject, loadProject, RULES, runRules } from 'lcflint'
 
 // Encoding is required; the library does not detect it. The caller chooses
 // the appropriate code page.
-const result = lintProject('D:/Games/SomeGame', { encoding: '932', runtime: 'easyrpg' })
+const result = lintProject('path/to/game', { encoding: '932', runtime: 'easyrpg' })
 for (const diagnostic of result.diagnostics) {
   console.log(diagnostic.severity, diagnostic.ruleId, diagnostic.message)
 }
 
 // Run only a subset of rules
-const project = loadProject('D:/Games/SomeGame', { encoding: '932' })
+const project = loadProject('path/to/game', { encoding: '932' })
 const mine = RULES.filter((rule) => rule.id.startsWith('commands/'))
 ```
 

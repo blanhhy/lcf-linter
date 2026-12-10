@@ -7,39 +7,20 @@ RPG Maker 2000 / 2003 工程的静态分析工具。纯 Node 运行无需浏览�
 ## 用法
 
 ```sh
-npm install
-npm run build
-
 # 文本报告（编码必须显式指定）
-node dist/src/cli.js "D:\Games\SomeGame" --encoding 932
+npx lcflint "path/to/game" --encoding 932
 
 # JSON（便于其他工具消费）
-node dist/src/cli.js "D:\Games\SomeGame" --encoding 932 --format json
+npx lcflint "path/to/game" --encoding 932 --format json
 
 # 指定运行时与引擎
-node dist/src/cli.js "D:\Games\SomeGame" --encoding 932 --runtime easyrpg
-node dist/src/cli.js "D:\Games\SomeGame" --encoding 932 --engine 2k --runtime rpg_rt_2k
+npx lcflint "path/to/game" --encoding 932 --runtime easyrpg
+npx lcflint "path/to/game" --encoding 932 --engine 2k --runtime rpg_rt_2k
 ```
 
 `--encoding` 是必填项：接受代码页数字（`932`、`936`、`65001`）或 iconv-lite 名称（`shift_jis`、`gbk`、`utf8`）。
 
 退出码：`0` 无 error，`1` 参数或配置错误，`2` 存在 error。
-
-## 配置
-
-工程目录下的 `.lcflint.json` 会自动读取，用来关掉不需要的规则或调整级别：
-
-```json
-{
-  "disable": ["reachability/dead-page"],
-  "severity": { "commands/message-line-too-long": "hint" }
-}
-```
-
-- `disable`：完全不运行的规则 id。
-- `severity`：覆盖规则的级别（`error` / `warning` / `hint` / `info`）。
-- 未知的键、未知的规则 id、未知的级别都会报错而不是被忽略，避免拼写错误让规则静默失效。
-- `--disable a,b` 等价于把 `a`、`b` 追加进 `disable`；`--no-config` 忽略文件，只保留命令行传入的配置。
 
 ## 严重度
 
@@ -73,19 +54,35 @@ node dist/src/cli.js "D:\Games\SomeGame" --encoding 932 --engine 2k --runtime rp
 @diag <enbale|disable|disable-next-line>[: ID1, ID2, ...]
 ```
 
+## 配置
+
+工程目录下的 `.lcflint.json` 会自动读取，用来关掉不需要的规则或调整级别：
+
+```json
+{
+  "disable": ["reachability/dead-page"],
+  "severity": { "commands/message-line-too-long": "hint" }
+}
+```
+
+- `disable`：完全不运行的规则 id。
+- `severity`：覆盖规则的级别（`error` / `warning` / `hint` / `info`）。
+- 未知的键、未知的规则 id、未知的级别都会报错而不是被忽略，避免拼写错误让规则静默失效。
+- `--disable a,b` 等价于把 `a`、`b` 追加进 `disable`；`--no-config` 忽略文件，只保留命令行传入的配置。
+
 ## 库
 
 ```ts
 import { lintProject, loadProject, RULES, runRules } from 'lcflint'
 
 // 编码必须指定，库不做编码探测：调用方自己决定用哪个代码页。
-const result = lintProject('D:/Games/SomeGame', { encoding: '932', runtime: 'easyrpg' })
+const result = lintProject('path/to/game', { encoding: '932', runtime: 'easyrpg' })
 for (const diagnostic of result.diagnostics) {
   console.log(diagnostic.severity, diagnostic.ruleId, diagnostic.message)
 }
 
 // 只跑一组规则
-const project = loadProject('D:/Games/SomeGame', { encoding: '932' })
+const project = loadProject('path/to/game', { encoding: '932' })
 const mine = RULES.filter((rule) => rule.id.startsWith('commands/'))
 ```
 
@@ -100,5 +97,5 @@ npm run typecheck
 npm run build      # 编译库与 CLI
 npm test           # 产物单元测试
 npm run matrix     # 随机数值测试
-npm run typecheck  # 构建 npm 包
+npm run pack       # 构建 npm 包
 ```
