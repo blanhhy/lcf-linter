@@ -208,7 +208,7 @@ describe('analyzeReachability: pages', () => {
 describe('analyzeReachability: common events', () => {
   it('marks a call-only common event dead when nothing calls it', () => {
     const project = fakeProject([{ id: 1 }], {
-      commonEvents: [{ trigger: 0, commands: [command(SHOW_MESSAGE)] }, { trigger: 1 }],
+      commonEvents: [{ trigger: 5, commands: [command(SHOW_MESSAGE)] }, { trigger: 1 }],
     })
     const report = analyzeReachability(project)
     assert.deepEqual(
@@ -221,7 +221,7 @@ describe('analyzeReachability: common events', () => {
 
   it('keeps a common event called with CallEvent 12330 alive', () => {
     const project = fakeProject([{ id: 1, pages: [{ commands: [command(CALL_EVENT, 0, 1)] }] }], {
-      commonEvents: [{ trigger: 0 }],
+      commonEvents: [{ trigger: 5 }],
     })
     assert.deepEqual(analyzeReachability(project).deadCommonEvents, [])
   })

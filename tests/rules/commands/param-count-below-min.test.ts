@@ -70,7 +70,7 @@ describe(RULE_ID, () => {
     const directory = makeProjectDir()
     writeSyntheticProject(directory, '2k3', (database) => {
       database.commonevents = [
-        { id: 2, name: 'shared', trigger: 5, switchFlag: false, switchId: 1, eventCommands: [command(10410, [1])] },
+        { id: 2, name: 'shared', trigger: 3, switchFlag: false, switchId: 1, eventCommands: [command(10410, [1])] },
       ]
     })
     const { diagnostics } = lintProject(directory, { encoding: 'cp932' })

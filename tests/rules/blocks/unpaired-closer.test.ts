@@ -153,7 +153,7 @@ describe(RULE_ID, () => {
     const directory = makeProjectDir()
     writeSyntheticProject(directory, '2k3', (database) => {
       database.commonevents = [
-        { id: 1, name: 'shared', trigger: 5, switchFlag: false, switchId: 1, eventCommands: [command(22210)] },
+        { id: 1, name: 'shared', trigger: 3, switchFlag: false, switchId: 1, eventCommands: [command(22210)] },
       ]
     })
     const diagnostics = unpairedFor(lintProject(directory, { encoding: 'cp932' }).diagnostics)

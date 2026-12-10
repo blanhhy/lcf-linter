@@ -16,6 +16,12 @@ const SWITCH_ON = 0
 const SWITCH_OFF = 1
 const SWITCH_FLIP = 2
 
+// The editor writes trigger 5 for "none", which only a Call Event can start.
+// R48 models the same three values: `(e rpg_cev_trigger 5 startOnCall
+// 3 startOnCondition 4 startOnConditionParallel)` in
+// `assets/R2K/SchemaLDB.scm:692`.
+const TRIGGER_CALL = 5
+
 export type Reachability = true | false | undefined
 
 export interface DeadMap {
@@ -171,10 +177,10 @@ function collectSwitchWritesForMapGraph(project: Project): {
 
 export function analyzeReachability(project: Project): ReachabilityReport {
   const deadMaps: DeadMap[] = []
-  const deadPages: DeadPage[] = []
-  const deadCommonEvents: DeadCommonEvent[] = []
-  const deadPageKeys = new Set<string>()
-  const deadCommonEventIds = new Set<number>()
+  let deadPages: DeadPage[] = []
+  let deadCommonEvents: DeadCommonEvent[] = []
+  let deadPageKeys = new Set<string>()
+  let deadCommonEventIds = new Set<number>()
   const mapScope = new Map<number, Reachability>()
 
   const { constantWrites, unknownWrites } = collectSwitchWritesForMapGraph(project)
@@ -248,89 +254,129 @@ export function analyzeReachability(project: Project): ReachabilityReport {
   }
 
   const switchWrites = collectSwitchWrites(project)
+  const maps = project.maps
+  const commonEvents = project.database?.commonevents ?? []
 
-  for (const map of project.maps) {
-    if (mapScope.get(map.mapId) === false) continue
-    for (const event of map.unit.events) {
-      for (const page of event.pages) {
-        const reason = pageDeadReason(page.condition, switchWrites)
-        if (reason === undefined) continue
-        const location: Location = {
-          file: map.fileName,
-          mapId: map.mapId,
-          eventId: event.id,
-          pageId: page.id,
-        }
-        deadPages.push({ location, reason })
-        deadPageKeys.add(pageKey(map.mapId, event.id, page.id))
-      }
-    }
+  const resolveVariable = (variableId: number | undefined): number | undefined => {
+    if (variableId === undefined) return undefined
+    if (unknownWrites.has(variableId)) return undefined
+    const values = constantWrites.get(variableId)
+    if (values === undefined || values.size !== 1) return undefined
+    return [...values][0]
   }
 
-  // Common events: Call Event (12330/1005) reaches a common event whatever its
-  // trigger says, so a direct call keeps it alive. Only content that can run
-  // counts as a caller, and a common event that is itself dead cannot call.
-  const commonEvents = project.database?.commonevents ?? []
-  const liveCommonEvents = new Set(commonEvents.map((commonEvent) => commonEvent.id))
-  let dead = new Map<number, string>()
-  for (let round = 0; round <= commonEvents.length; round++) {
-    const calledIds = new Set<number>()
-    const collect = (commands: readonly EventCommand[]): void => {
+  // Call Event starts a map event page without checking its conditions
+  // (12330 type 1 by number, type 2 through variables; EasyRPG pushes the page's
+  // commands directly), so a called page runs even when its switch never flips.
+  // Pages and common events reach each other through calls, so both sets are
+  // resolved together until nothing more becomes dead.
+  for (let round = 0; round < 32; round++) {
+    const calledPages = new Set<string>()
+    const calledEventPages = new Set<string>()
+    const calledCommonEvents = new Set<number>()
+    // A Call Event whose event id or page number sits in a variable has no
+    // readable target. Inside a map page the call can only address that map;
+    // inside a common event or a troop page the current map is unknown, so any
+    // page could be reached.
+    const dynamicCallMaps = new Set<number>()
+    let dynamicCallAnywhere = false
+
+    const scan = (commands: readonly EventCommand[], mapId: number | undefined): void => {
       for (const command of commands) {
-        if (command.code === CALL_EVENT && command.parameters[0] === CALL_EVENT_COMMON_EVENT) {
-          const id = command.parameters[1]
-          if (id !== undefined) calledIds.add(id)
-        } else if (command.code === CALL_COMMON_EVENT) {
+        if (command.code === CALL_COMMON_EVENT) {
           const id = command.parameters[0]
-          if (id !== undefined) calledIds.add(id)
+          if (id !== undefined) calledCommonEvents.add(id)
+          continue
         }
+        if (command.code !== CALL_EVENT) continue
+        const type = command.parameters[0]
+        if (type === CALL_EVENT_COMMON_EVENT) {
+          const id = command.parameters[1]
+          if (id !== undefined) calledCommonEvents.add(id)
+          continue
+        }
+        if (type !== 1 && type !== 2) continue
+        const eventId = type === 1 ? command.parameters[1] : resolveVariable(command.parameters[1])
+        const pageNumber = type === 1 ? command.parameters[2] : resolveVariable(command.parameters[2])
+        if (eventId === undefined || pageNumber === undefined) {
+          if (mapId === undefined) dynamicCallAnywhere = true
+          else dynamicCallMaps.add(mapId)
+          continue
+        }
+        if (eventId <= 0 || pageNumber <= 0) continue
+        if (mapId === undefined) calledEventPages.add(`${eventId}|${pageNumber}`)
+        else calledPages.add(`${mapId}|${eventId}|${pageNumber}`)
       }
     }
-    for (const map of project.maps) {
+
+    for (const map of maps) {
       if (mapScope.get(map.mapId) === false) continue
       for (const event of map.unit.events) {
         for (const page of event.pages) {
           if (deadPageKeys.has(pageKey(map.mapId, event.id, page.id))) continue
-          collect(page.eventCommands)
+          scan(page.eventCommands, map.mapId)
         }
       }
     }
     for (const troop of project.database?.troops ?? []) {
-      for (const page of troop.pages) collect(page.eventCommands)
+      for (const page of troop.pages) scan(page.eventCommands, undefined)
     }
     for (const commonEvent of commonEvents) {
-      if (!liveCommonEvents.has(commonEvent.id)) continue
-      collect(commonEvent.eventCommands)
+      if (deadCommonEventIds.has(commonEvent.id)) continue
+      scan(commonEvent.eventCommands, undefined)
     }
 
-    const next = new Map<number, string>()
-    for (const commonEvent of commonEvents) {
-      if (calledIds.has(commonEvent.id)) continue
-      if (commonEvent.trigger === 0) {
-        next.set(commonEvent.id, 'trigger is "called by event" and no Call Event (12330/1005) references it')
-        continue
+    const nextDeadPageKeys = new Set<string>()
+    const nextDeadPages: DeadPage[] = []
+    for (const map of maps) {
+      if (mapScope.get(map.mapId) === false) continue
+      for (const event of map.unit.events) {
+        event.pages.forEach((page, index) => {
+          if (dynamicCallAnywhere || dynamicCallMaps.has(map.mapId)) return
+          const reason = pageDeadReason(page.condition, switchWrites)
+          if (reason === undefined) return
+          if (calledPages.has(`${map.mapId}|${event.id}|${index + 1}`)) return
+          if (calledEventPages.has(`${event.id}|${index + 1}`)) return
+          nextDeadPageKeys.add(pageKey(map.mapId, event.id, page.id))
+          nextDeadPages.push({
+            location: { file: map.fileName, mapId: map.mapId, eventId: event.id, pageId: page.id },
+            reason,
+          })
+        })
       }
-      if (!commonEvent.switchFlag || commonEvent.switchId <= 0) continue
-      if (canBecomeOn(switchWrites, commonEvent.switchId)) continue
-      next.set(
-        commonEvent.id,
-        `its trigger needs switch #${commonEvent.switchId} to be ON, no command turns it on, and no Call Event reaches it`,
-      )
     }
 
-    const stable = next.size === dead.size && [...next].every(([id, reason]) => dead.get(id) === reason)
-    dead = next
-    if (stable) break
+    const nextDeadCommonEventIds = new Set<number>()
+    const nextDeadCommonEvents: DeadCommonEvent[] = []
     for (const commonEvent of commonEvents) {
-      if (dead.has(commonEvent.id)) liveCommonEvents.delete(commonEvent.id)
-      else liveCommonEvents.add(commonEvent.id)
+      if (calledCommonEvents.has(commonEvent.id)) continue
+      let reason: string | undefined
+      if (commonEvent.trigger === TRIGGER_CALL) {
+        reason =
+          'its trigger is "none" in the editor, so it only runs when a Call Event (12330/1005) reaches it, and none does'
+      } else if (
+        commonEvent.switchFlag &&
+        commonEvent.switchId > 0 &&
+        !canBecomeOn(switchWrites, commonEvent.switchId)
+      ) {
+        reason = `its trigger needs switch #${commonEvent.switchId} to be ON, no command turns it on, and no Call Event reaches it`
+      }
+      if (reason === undefined) continue
+      nextDeadCommonEventIds.add(commonEvent.id)
+      nextDeadCommonEvents.push({ id: commonEvent.id, name: commonEvent.name, reason })
     }
-  }
 
-  for (const [id, reason] of dead) {
-    const commonEvent = commonEvents.find((candidate) => candidate.id === id)
-    deadCommonEvents.push({ id, name: commonEvent?.name ?? '', reason })
-    deadCommonEventIds.add(id)
+    const samePages =
+      nextDeadPageKeys.size === deadPageKeys.size &&
+      [...nextDeadPageKeys].every((key) => deadPageKeys.has(key))
+    const sameCommonEvents =
+      nextDeadCommonEventIds.size === deadCommonEventIds.size &&
+      [...nextDeadCommonEventIds].every((id) => deadCommonEventIds.has(id))
+    deadPageKeys = nextDeadPageKeys
+    deadCommonEventIds = nextDeadCommonEventIds
+    deadPages = nextDeadPages
+    deadCommonEvents = nextDeadCommonEvents
+    if (samePages && sameCommonEvents) break
   }
 
   return {
@@ -370,6 +416,7 @@ export function getReachability(project: Project): ReachabilityReport {
   cache.set(project, report)
   return report
 }
+
 
 
 
