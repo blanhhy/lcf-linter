@@ -312,7 +312,10 @@ export function analyzeReachability(project: Project): ReachabilityReport {
       }
       if (!commonEvent.switchFlag || commonEvent.switchId <= 0) continue
       if (canBecomeOn(switchWrites, commonEvent.switchId)) continue
-      next.set(commonEvent.id, `its trigger needs switch #${commonEvent.switchId} to be ON but no command turns it on`)
+      next.set(
+        commonEvent.id,
+        `its trigger needs switch #${commonEvent.switchId} to be ON, no command turns it on, and no Call Event reaches it`,
+      )
     }
 
     const stable = next.size === dead.size && [...next].every(([id, reason]) => dead.get(id) === reason)
