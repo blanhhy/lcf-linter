@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, describe, it } from 'node:test'
-import { defaultRecord, type EventCommand, type MapUnit } from 'rpgrt'
+import { defaultRecord, type EventCommand, type MapUnit, type TreeMap } from 'rpgrt'
 import type { Database } from 'rpgrt'
 import { getUsage } from '../../../src/analysis/usage.js'
 import { runtimeOfEngine } from '../../../src/runtimes/index.js'
@@ -36,9 +36,10 @@ function load(
   engine: Engine,
   mutateDatabase?: (database: Database) => void,
   mutateMap?: (map: MapUnit) => void,
+  mutateTree?: (treeMap: TreeMap) => void,
 ): Project {
   const directory = tempDirectory(prefix)
-  writeSyntheticProject(directory, engine, mutateDatabase, mutateMap)
+  writeSyntheticProject(directory, engine, mutateDatabase, mutateMap, mutateTree)
   return loadProject(directory, { encoding: 'cp932' })
 }
 
@@ -94,35 +95,37 @@ describe('database/unused-record', () => {
     assert.match(actors.message, /and 3 more/)
   })
 
-  it('downgrades a dangling item skill on an unused item to info', () => {
-    const missingSkill = { type: 7, skillId: 99 }
+  it('downgrades a missing enemy in an unused troop to info', () => {
     const project = load(
       'unused-record-gate',
       '2k3',
       (database) => {
-        database.items = [
-          { ...base<Database['items'][number]>('Item', '2k3'), id: 1, name: 'Used', ...missingSkill },
-          { ...base<Database['items'][number]>('Item', '2k3'), id: 2, name: 'Ghost', ...missingSkill },
+        const member = (id: number): Database['troops'][number]['members'][number] => ({
+          ...base<Database['troops'][number]['members'][number]>('TroopMember', '2k3'),
+          id,
+          enemyId: 99,
+        })
+        database.troops = [
+          { ...base<Database['troops'][number]>('Troop', '2k3'), id: 1, name: 'Used', members: [member(1)], pages: [] },
+          { ...base<Database['troops'][number]>('Troop', '2k3'), id: 2, name: 'Ghost', members: [member(1)], pages: [] },
         ]
       },
-      (map) => {
-        map.events[0]?.pages[0]?.eventCommands.push({
-          ...base<EventCommand>('EventCommand', '2k3'),
-          code: 10320,
-          parameters: [1, 0, 1, 1],
-        })
+      undefined,
+      (treeMap) => {
+        const [mapInfo] = treeMap.maps
+        if (mapInfo !== undefined) mapInfo.encounters = [{ id: 1, troopId: 1 }]
       },
     )
     const findings = [...refTargetMissing.check(project, { runtime: runtimeOfEngine(project.engine) })] as Finding[]
-    const used = findings.find((finding) => finding.message.startsWith('items #1:'))
-    const ghost = findings.find((finding) => finding.message.startsWith('items #2:'))
+    const used = findings.find((finding) => finding.message.startsWith('troops #1:'))
+    const ghost = findings.find((finding) => finding.message.startsWith('troops #2:'))
     assert.ok(used)
     assert.ok(ghost)
     assert.equal(used.severity, 'warning')
     assert.doesNotMatch(used.message, /\[unused record\]/)
     assert.equal(ghost.severity, 'info')
     assert.match(ghost.message, /\[unused record\]/)
-    const strip = (message: string): string => message.replace(/^items #\d+: /, '').replace(' [unused record]', '')
+    const strip = (message: string): string => message.replace(/^troops #\d+: /, '').replace(' [unused record]', '')
     assert.equal(strip(ghost.message), strip(used.message))
   })
 

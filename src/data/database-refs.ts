@@ -123,7 +123,10 @@ export const DATABASE_REFS: readonly RefField[] = [
   {
     source: 'actors',
     target: 'classes',
-    dereferenced: true,
+    dereferenced: false,
+    // A deleted class leaves the actor's class id behind; the editor shows "(None)"
+    // and the runtime falls back to the default class, so this is a normal state.
+    reportMissing: false,
     read: (actor) => one('classId', actor.classId),
   },
   {
@@ -203,7 +206,10 @@ export const DATABASE_REFS: readonly RefField[] = [
   {
     source: 'items',
     target: 'skills',
-    dereferenced: true,
+    dereferenced: false,
+    // A deleted skill leaves the item's skill id behind; the editor shows the first
+    // skill instead, which is the same lazy fallback as the other dialogs.
+    reportMissing: false,
     read: (item) => when(item.type === 7 || item.type === 9, 'skillId', item.skillId),
   },
   {
