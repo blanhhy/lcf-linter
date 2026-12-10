@@ -18,7 +18,7 @@ after(() => {
   for (const directory of created) rmSync(directory, { recursive: true, force: true })
 })
 
-const RULE_ID = 'commands/unknown-code'
+const RULE_ID = 'interpreter/unknown-code'
 
 function command(code: number, parameters: number[] = []): EventCommand {
   return { code, indent: 0, string: '', parameters }
@@ -152,3 +152,4 @@ describe(RULE_ID, () => {
     assert.deepEqual(diagnostic?.location, { file: 'RPG_RT.ldb', commonEventId: 1, commandIndex: 0 })
   })
 })
+

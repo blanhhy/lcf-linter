@@ -19,7 +19,7 @@ after(() => {
   for (const directory of created) rmSync(directory, { recursive: true, force: true })
 })
 
-const RULE_ID = 'commands/this-event-in-common-event'
+const RULE_ID = 'interpreter/this-event-in-common-event'
 const THIS_EVENT = 10005
 
 function command(code: number, parameters: number[]): EventCommand {
@@ -129,3 +129,4 @@ describe(RULE_ID, () => {
     )
   })
 })
+

@@ -1,6 +1,6 @@
 import type { EventCommand } from 'rpgrt'
 import type { Finding, Rule } from '../types.js'
-import { describeLocation, forEachCommand } from './walk.js'
+import { describeLocation, forEachCommand } from '../commands/walk.js'
 
 const THIS_EVENT_ID = 10005
 const FACING_TYPE = 6
@@ -56,7 +56,7 @@ function thisEventSlot(command: EventCommand): string | undefined {
 const ERASE_EVENT_CODE = 12320
 
 export const thisEventInCommonEvent: Rule = {
-  id: 'commands/this-event-in-common-event',
+  id: 'interpreter/this-event-in-common-event',
   defaultSeverity: 'warning',
   check: (project) => {
     const findings: Finding[] = []
@@ -79,3 +79,4 @@ export const thisEventInCommonEvent: Rule = {
     return findings
   },
 }
+

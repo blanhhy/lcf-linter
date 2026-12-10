@@ -28,8 +28,9 @@ npm run docs:rules-table
 | `map/event-page-limit` | warning | — | all |
 | `map/tree-self-parent` | warning | — | all |
 | `map/start-location-unset` | warning | — | all |
-| `commands/unknown-code` | warning | — | all |
-| `commands/call-recursion` | warning | easyrpg: error | all |
+| `interpreter/unknown-code` | warning | — | all |
+| `interpreter/this-event-in-common-event` | warning | — | all |
+| `interpreter/call-recursion` | warning | easyrpg: error | all |
 | `commands/param-count-below-min` | warning | — | all |
 | `commands/param-int-range` | warning | — | all |
 | `commands/param-editor-range` | hint | — | all |
@@ -37,7 +38,6 @@ npm run docs:rules-table
 | `commands/db-id-missing` | hint | — | all |
 | `commands/move-route-invalid` | warning | — | all |
 | `commands/conditional-branch-invalid` | hint | — | all |
-| `commands/this-event-in-common-event` | warning | — | all |
 | `commands/event-target-missing` | warning | — | all |
 | `commands/common-event-target-missing` | warning | — | all |
 | `commands/message-too-many-lines` | warning | — | all |

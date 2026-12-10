@@ -3,7 +3,7 @@ import { EASYRPG_CODES } from '../../data/extension-commands.js'
 import { MANIACS_COMMANDS } from '../../data/maniacs-commands.js'
 import type { RuntimeId } from '../../runtimes/index.js'
 import type { Finding, Rule } from '../types.js'
-import { describeLocation, forEachCommand } from './walk.js'
+import { describeLocation, forEachCommand } from '../commands/walk.js'
 
 const EXTENSIONS: ReadonlySet<number> = new Set(EASYRPG_CODES)
 
@@ -28,7 +28,7 @@ function describeCode(code: number): string {
 }
 
 export const unknownCode: Rule = {
-  id: 'commands/unknown-code',
+  id: 'interpreter/unknown-code',
   defaultSeverity: 'warning',
   check: (project, context) => {
     const runtime = context.runtime
@@ -46,3 +46,4 @@ export const unknownCode: Rule = {
     return findings
   },
 }
+

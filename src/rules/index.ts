@@ -6,6 +6,7 @@ import { ASSET_RULES } from './registry/assets.js'
 import { BLOCK_RULES } from './registry/blocks.js'
 import { COMMAND_RULES } from './registry/commands.js'
 import { DATABASE_RULES } from './registry/database.js'
+import { INTERPRETER_RULES } from './registry/interpreter.js'
 import { MAP_RULES } from './registry/map.js'
 import { REACHABILITY_RULES } from './registry/reachability.js'
 import { STRUCTURE_RULES } from './registry/structure.js'
@@ -16,6 +17,7 @@ export const RULES: readonly Rule[] = [
   ...ASSET_RULES,
   ...DATABASE_RULES,
   ...MAP_RULES,
+  ...INTERPRETER_RULES,
   ...COMMAND_RULES,
   ...BLOCK_RULES,
   ...REACHABILITY_RULES,

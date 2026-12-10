@@ -2,7 +2,7 @@ import type { EventCommand } from 'rpgrt'
 import type { Location } from '../../diagnostics/diagnostic.js'
 import type { Project } from '../../model/project.js'
 import type { Finding, Rule } from '../types.js'
-import { describeLocation } from './walk.js'
+import { describeLocation } from '../commands/walk.js'
 
 const CALL_EVENT = 12330
 const CALL_EVENT_COMMON = 0
@@ -122,7 +122,7 @@ function edgesOf(project: Project, node: Node, commonEvents: Map<number, string>
 }
 
 export const callRecursion: Rule = {
-  id: 'commands/call-recursion',
+  id: 'interpreter/call-recursion',
   // RPG_RT documents a limit of 1000 nested event calls (eventssummary.htm: "You
   // can only call 1000 events recursively"), and EasyRPG exits when it is
   // exceeded (game_interpreter.h:144 call_stack_limit = 1000,
@@ -179,4 +179,5 @@ function cycleFinding(nodes: Map<string, Node>, cycle: readonly string[], closin
   if (guarded) return { message, location: closing.location, severity: 'warning' }
   return { message, location: closing.location }
 }
+
 
