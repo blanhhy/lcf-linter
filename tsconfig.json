@@ -9,8 +9,8 @@
     "declaration": true,
     "sourceMap": true,
     "esModuleInterop": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "types": ["node"]
   },
-  "include": ["src/**/*.ts", "tests/**/*.ts"],
-  "types": ["node"]
+  "include": ["src/**/*.ts", "tests/**/*.ts"]
 }
