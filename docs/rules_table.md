@@ -23,9 +23,11 @@ npm run docs:rules-table
 | `database/enemy-revive-hidden` | hint | — | all |
 | `database/field-out-of-range` | hint | — | all |
 | `database/unnamed-target` | hint | — | all |
+| `database/common-event-trigger` | hint | — | all |
 | `map/size-out-of-range` | hint | — | all |
 | `map/layer-length-mismatch` | error | — | all |
 | `map/event-page-limit` | warning | — | all |
+| `map/event-page-trigger` | hint | — | all |
 | `map/tree-self-parent` | warning | — | all |
 | `map/start-location-unset` | warning | — | all |
 | `interpreter/unknown-code` | warning | — | all |
@@ -63,4 +65,4 @@ npm run docs:rules-table
 | `reachability/dead-page` | info | — | all |
 | `reachability/dead-common-event` | info | — | all |
 
-Total: 54 rules.
+Total: 56 rules.

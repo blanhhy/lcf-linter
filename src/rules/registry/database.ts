@@ -1,3 +1,4 @@
+import { commonEventTrigger } from '../database/common-event-trigger.js'
 import { databaseEditorRange } from '../database/editor-range.js'
 import { enemyReviveHidden } from '../database/enemy-revive-hidden.js'
 import { fieldOutOfRange } from '../database/field-out-of-range.js'
@@ -19,4 +20,5 @@ export const DATABASE_RULES: readonly Rule[] = [
   enemyReviveHidden,
   fieldOutOfRange,
   unnamedTarget,
+  commonEventTrigger,
 ]
