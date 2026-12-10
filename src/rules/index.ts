@@ -1,6 +1,7 @@
 import type { Diagnostic } from '../diagnostics/diagnostic.js'
 import type { Project } from '../model/project.js'
 import type { RuntimeId } from '../runtimes/index.js'
+import { createSuppression } from '../analysis/diagnostic-suppression.js'
 import { getReachability } from '../analysis/reachability.js'
 import { ASSET_RULES } from './registry/assets.js'
 import { BLOCK_RULES } from './registry/blocks.js'
@@ -25,11 +26,12 @@ export const RULES: readonly Rule[] = [
 
 export function runRules(project: Project, runtime: RuntimeId): Diagnostic[] {
   const reachability = getReachability(project)
+  const suppression = createSuppression(project)
   const context = { runtime }
   return RULES.filter((rule) => appliesTo(rule, runtime)).flatMap((rule) =>
-    toDiagnostics(rule, rule.check(project, context), runtime).map((diagnostic) =>
-      capInDeadContent(diagnostic, reachability),
-    ),
+    toDiagnostics(rule, rule.check(project, context), runtime)
+      .filter((diagnostic) => !suppression(diagnostic))
+      .map((diagnostic) => capInDeadContent(diagnostic, reachability)),
   )
 }
 
@@ -47,3 +49,4 @@ function capInDeadContent(
   if (reachability.scope(diagnostic.location) !== false) return diagnostic
   return { ...diagnostic, severity: 'warning' }
 }
+
