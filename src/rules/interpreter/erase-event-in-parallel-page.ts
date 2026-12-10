@@ -2,8 +2,34 @@ import type { Finding, Rule } from '../types.js'
 import { describeLocation } from '../commands/walk.js'
 
 const ERASE_EVENT_CODE = 12320
-/** Comments and blank lines are the only things allowed between the erase and the page end. */
-const FILLER = new Set([10, 12410, 22410])
+/**
+ * Commands that belong to the page structure rather than to its work: the end
+ * marker the editor writes for every block body, the closers of every block
+ * family, End Event Processing and comments. Reaching one of them means the
+ * block that holds the erase has ended, not that the page went on.
+ */
+const STRUCTURE = new Set([
+  10,
+  12410,
+  22410,
+  20140,
+  20141,
+  20710,
+  20711,
+  20712,
+  20713,
+  20720,
+  20721,
+  20722,
+  20730,
+  20731,
+  20732,
+  22010,
+  22011,
+  22210,
+  23310,
+  23311,
+])
 const END_EVENT_PROCESSING = 12310
 
 /** EventPageTrigger.parallel. */
@@ -11,7 +37,7 @@ const PARALLEL_TRIGGER = 4
 
 function continuesAfter(commands: readonly { code: number }[], after: number): boolean {
   for (const command of commands.slice(after + 1)) {
-    if (FILLER.has(command.code)) continue
+    if (STRUCTURE.has(command.code)) continue
     return command.code !== END_EVENT_PROCESSING
   }
   return false
@@ -53,4 +79,5 @@ export const eraseEventInParallelPage: Rule = {
     return findings
   },
 }
+
 

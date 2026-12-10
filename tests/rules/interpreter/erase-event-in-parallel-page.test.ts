@@ -102,6 +102,14 @@ describe(RULE_ID, () => {
     assert.equal(diagnostics.length, 1)
     assert.equal(diagnostics[0]?.location?.commandIndex, 1)
   })
+  it('stays silent when the erase ends the last block of the page', () => {
+    const directory = makeProjectDir()
+    writeSyntheticProject(directory, '2k3', undefined, withPage(PARALLEL, [command(12010), command(12320), command(10), command(22011)]))
+    assert.deepEqual(
+      lintProject(directory, { encoding: 'cp932' }).diagnostics.filter((d) => d.ruleId === RULE_ID),
+      [],
+    )
+  })
   it('stays silent when the page is not parallel', () => {
     for (const trigger of [0, 1, 2, 3]) {
       const directory = makeProjectDir()
@@ -113,6 +121,7 @@ describe(RULE_ID, () => {
     }
   })
 })
+
 
 
 
