@@ -65,6 +65,14 @@ node dist/src/cli.js "D:\Games\SomeGame" --encoding 932 --engine 2k --runtime rp
 
 完整表位于 [rules_table.md](docs/rules_table.md)。
 
+## 诊断抑制
+
+诊断默认全部启用。在事件页中使用注释来关闭不需要的诊断：
+
+```
+@diag <enbale|disable|disable-next-line>[: ID1, ID2, ...]
+```
+
 ## 库
 
 ```ts

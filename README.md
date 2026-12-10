@@ -65,6 +65,14 @@ Two principles guide severity:
 
 The complete table is in [rules_table.md](docs/rules_table.md).
 
+## Diagnostic Suppression
+
+All diagnostics are enabled by default. Use comments in an event page to disable specific diagnostics:
+
+```
+@diag <enable|disable|disable-next-line>[: ID1, ID2, ...]
+```
+
 ## Library
 
 ```ts
