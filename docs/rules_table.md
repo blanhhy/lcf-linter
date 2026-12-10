@@ -30,6 +30,7 @@ npm run docs:rules-table
 | `map/start-location-unset` | warning | — | all |
 | `interpreter/unknown-code` | warning | — | all |
 | `interpreter/this-event-in-common-event` | warning | — | all |
+| `interpreter/erase-event-in-parallel-page` | hint | easyrpg: warning | all |
 | `interpreter/call-recursion` | warning | easyrpg: error | all |
 | `commands/param-count-below-min` | warning | — | all |
 | `commands/param-int-range` | warning | — | all |
@@ -62,4 +63,4 @@ npm run docs:rules-table
 | `reachability/dead-page` | info | — | all |
 | `reachability/dead-common-event` | info | — | all |
 
-Total: 53 rules.
+Total: 54 rules.
