@@ -10,6 +10,7 @@ export const DATABASE_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 10310,
     name: 'ChangeGold',
+    minParams: 3,
     params: [
       {
         name: 'operation',

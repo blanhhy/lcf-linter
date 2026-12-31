@@ -1,5 +1,5 @@
 import type { Database, EventCommand } from 'rpgrt'
-import { BASE_COMMANDS } from '../../data/commands.js'
+import { COMMAND_SIGNATURES } from '../../data/command-signatures/index.js'
 import type { Location } from '../../diagnostics/diagnostic.js'
 import type { Finding, Rule } from '../types.js'
 import { describeLocation, forEachCommandList, type CommandList } from './walk.js'
@@ -151,7 +151,7 @@ function collectList(context: ListContext, index: DatabaseIndex, findings: Findi
   })
 
   for (const group of groups.values()) {
-    const name = BASE_COMMANDS.get(group.commandCode)?.name ?? ''
+    const name = COMMAND_SIGNATURES.get(group.commandCode)?.name ?? ''
     const where = context.prefix === undefined ? describeLocation(group.location) : context.prefix(group.commandIndex)
     const times = group.count > 1 ? `${group.count} occurrences, first at ` : ''
     findings.push({

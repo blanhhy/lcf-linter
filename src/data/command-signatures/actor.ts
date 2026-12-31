@@ -46,6 +46,7 @@ export const ACTOR_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 10410,
     name: 'ChangeExp',
+    minParams: 6,
     // The 2000 manual has the same three choices and calls the command
     // experience increase/decrease (testbed/out/manual/utf8/ecmd01/12.htm:14-21); it caps the constant at
     // 1~999999, 2k3 at 1~9999999 (changeexp.htm:141).
@@ -70,6 +71,7 @@ export const ACTOR_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 10460,
     name: 'ChangeHP',
+    minParams: 6,
     // 2000: testbed/out/manual/utf8/ecmd01/17.htm:14-21, constant 1~999 under the default data; 2k3 caps
     // it at 1~9999 (changehp.htm:145). Reducing HP is a flag, not a negative
     // operand: EasyRPG negates the operand when parameters[2] is nonzero
@@ -95,6 +97,7 @@ export const ACTOR_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 10480,
     name: 'ChangeCondition',
+    minParams: 4,
     // 2k3 calls this Change State (changestate.htm); 2000 calls it status change
     // (testbed/out/manual/utf8/ecmd01/19.htm:14-20).
     params: [
@@ -113,6 +116,7 @@ export const ACTOR_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 10610,
     name: 'ChangeHeroName',
+    minParams: 1,
     // 2000 calls this the hero name change (testbed/out/manual/utf8/ecmd01/22.htm:3-14); 2k3 renamed the
     // hero to actor (changeactorname.htm:93-97).
     params: [
@@ -125,6 +129,7 @@ export const ACTOR_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 10620,
     name: 'ChangeHeroTitle',
+    minParams: 1,
     // 2000: hero title change, testbed/out/manual/utf8/ecmd01/23.htm:3-14.
     params: [
       {
@@ -136,6 +141,7 @@ export const ACTOR_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 10630,
     name: 'ChangeSpriteAssociation',
+    minParams: 3,
     // 2000 calls it the walking graphic (testbed/out/manual/utf8/ecmd01/24.htm:3-14); R48's description
     // says "appears in battle" but the command sets the map charset
     // (game_actor.cpp:845-856).
@@ -157,6 +163,7 @@ export const ACTOR_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 10640,
     name: 'ChangeActorFace',
+    minParams: 2,
     // 2000: face graphic change, testbed/out/manual/utf8/ecmd01/25.htm:3-14.
     params: [
       {

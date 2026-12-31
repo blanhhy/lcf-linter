@@ -19,6 +19,7 @@ export const SYSTEM_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 11510,
     name: 'PlayBGM',
+    minParams: 4,
     params: [
       {
         name: 'fadein',
@@ -41,6 +42,7 @@ export const SYSTEM_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 11520,
     name: 'FadeOutBGM',
+    minParams: 1,
     params: [
       {
         name: 'fadeout',
@@ -54,11 +56,13 @@ export const SYSTEM_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 11530,
     name: 'MemorizeBGM',
+    minParams: 0,
     params: [],
   },
   {
     code: 11540,
     name: 'PlayMemorizedBGM',
+    minParams: 0,
     params: [],
   },
   // Name in com.string; Maniacs stores a value-mode nibble in parameter 3
@@ -66,6 +70,7 @@ export const SYSTEM_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 11550,
     name: 'PlaySound',
+    minParams: 3,
     params: [
       {
         name: 'volume',
@@ -85,6 +90,7 @@ export const SYSTEM_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 11560,
     name: 'PlayMovie',
+    minParams: 5,
     params: [
       {
         name: 'mode',
@@ -112,6 +118,7 @@ export const SYSTEM_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 11610,
     name: 'KeyInputProc',
+    minParams: 5,
     params: [
       {
         name: 'variableId',
@@ -160,6 +167,7 @@ export const SYSTEM_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 11710,
     name: 'ChangeMapTileset',
+    minParams: 1,
     params: [
       {
         name: 'chipsetId',
@@ -172,6 +180,7 @@ export const SYSTEM_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 11720,
     name: 'ChangePBG',
+    minParams: 6,
     params: [
       {
         name: 'scrollHorz',
@@ -202,6 +211,7 @@ export const SYSTEM_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 11740,
     name: 'ChangeEncounterSteps',
+    minParams: 1,
     params: [
       {
         name: 'steps',
@@ -215,6 +225,7 @@ export const SYSTEM_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 11750,
     name: 'TileSubstitution',
+    minParams: 3,
     params: [
       {
         name: 'upperLayer',
@@ -236,6 +247,7 @@ export const SYSTEM_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 11810,
     name: 'TeleportTargets',
+    minParams: 6,
     params: [
       {
         name: 'remove',
@@ -271,6 +283,7 @@ export const SYSTEM_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 11820,
     name: 'ChangeTeleportAccess',
+    minParams: 1,
     params: [
       {
         name: 'allowed',
@@ -284,6 +297,7 @@ export const SYSTEM_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 11830,
     name: 'EscapeTarget',
+    minParams: 5,
     params: [
       {
         name: 'mapId',
@@ -311,6 +325,7 @@ export const SYSTEM_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 11840,
     name: 'ChangeEscapeAccess',
+    minParams: 1,
     params: [
       {
         name: 'allowed',
@@ -333,6 +348,7 @@ export const SYSTEM_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 11910,
     name: 'OpenSaveMenu',
+    minParams: 0,
     params: [
       {
         name: 'systemFunction',
@@ -375,6 +391,7 @@ export const SYSTEM_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 11930,
     name: 'ChangeSaveAccess',
+    minParams: 1,
     params: [
       {
         name: 'allowed',
@@ -386,11 +403,13 @@ export const SYSTEM_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 11950,
     name: 'OpenMainMenu',
+    minParams: 0,
     params: [],
   },
   {
     code: 11960,
     name: 'ChangeMainMenuAccess',
+    minParams: 1,
     params: [
       {
         name: 'allowed',
@@ -408,26 +427,31 @@ export const SYSTEM_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 5001,
     name: 'OpenLoadMenu',
+    minParams: 0,
     params: [],
   },
   {
     code: 5002,
     name: 'ExitGame',
+    minParams: 0,
     params: [],
   },
   {
     code: 5003,
     name: 'ToggleAtbMode',
+    minParams: 0,
     params: [],
   },
   {
     code: 5004,
     name: 'ToggleFullscreen',
+    minParams: 0,
     params: [],
   },
   {
     code: 5005,
     name: 'OpenVideoOptions',
+    minParams: 0,
     params: [],
   },
 ]

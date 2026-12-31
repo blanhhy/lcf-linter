@@ -1,5 +1,5 @@
 import type { EventCommand, Troop } from 'rpgrt'
-import { BASE_COMMANDS } from '../../data/commands.js'
+import { COMMAND_SIGNATURES } from '../../data/command-signatures/index.js'
 import type { Finding, Rule } from '../types.js'
 
 const SHOW_HIDDEN_MONSTER_CODE = 13150
@@ -38,6 +38,6 @@ function troopMemberMessage(
   command: EventCommand,
   slot: number,
 ): string {
-  const name = BASE_COMMANDS.get(command.code)?.name ?? ''
+  const name = COMMAND_SIGNATURES.get(command.code)?.name ?? ''
   return `Troop #${troop.id} page #${pageId} command #${commandIndex}: command ${command.code} ${name} targets enemy slot #${slot}, but that troop member is not set to appear midway, so the command has no effect`
 }

@@ -1,5 +1,3 @@
-import { COMMAND_PARAM_TYPES } from '../../data/command-param-types.js'
-import { COMMAND_PARAMS } from '../../data/command-params.js'
 import { COMMAND_SIGNATURES } from '../../data/command-signatures/index.js'
 import type { RuntimeId } from '../../runtimes/index.js'
 import type { Finding, Rule } from '../types.js'
@@ -28,34 +26,7 @@ export const INT_RANGES: Record<RuntimeId, IntRange> = {
   maniacs: { min: -2147483648, max: 2147483647 },
 }
 
-/**
- * Slots that only carry a value in some variants of a command. The editor leaves
- * them uninitialized otherwise, so the stored number is whatever was on the stack:
- * in 383139 picture commands of 116 projects, the performance field is large only
- * when the effect mode is 0 (38804 of 382456), never when an effect is selected
- * (0 of 683). R48 marks the same slot as `_ int` for effect mode 0
- * (E:\.REFERENCE\R48-Editor\app\src\main\resources\assets\R2K\SchemaScriptingMonolith2.scm:87
- * `(+ DA{ ]13 ]14 effectPower int \0 ]14 _ int })`).
- */
-const INACTIVE_SLOTS: ReadonlyMap<number, (parameters: readonly number[]) => readonly number[]> = new Map([
-  [11110, (parameters) => (parameters[12] === 0 ? [13] : []).concat(parameters[12] === 3 ? [] : [15])],
-  [11120, (parameters) => (parameters[12] === 0 ? [13] : []).concat(parameters[12] === 3 ? [] : [7])],
-])
-
-/**
- * Parameter counts the 2k/2k3 interpreter reads, when smaller than the superset
- * described by the skill data. Slots past it belong to the 2k3 1.12 or Maniacs
- * extension and are only written when the game uses that extension; otherwise
- * they hold whatever the editor left there (values like 4459594). The counts are
- * the ones the interpreter itself pads to
- * (E:\.REFERENCE\EasyRPG-Player\src\game_interpreter.cpp:726
- * `CmdSetup<&Game_Interpreter::CommandMovePicture, 16>`, `:3025` the 1.12 form
- * reads 22).
- */
-const BASE_ARITY: ReadonlyMap<number, number> = new Map([
-  [11110, 14],
-  [11120, 16],
-])
+const NUMERIC_TYPES = new Set(['int', 'range', 'ref', 'enum'])
 
 export const paramIntRange: Rule = {
   id: 'commands/param-int-range',
@@ -64,21 +35,17 @@ export const paramIntRange: Rule = {
     const range = INT_RANGES[context.runtime]
     const findings: Finding[] = []
     const visit = ({ command, location }: CommandSite) => {
-      const slots = COMMAND_PARAM_TYPES.get(command.code)
-      if (slots === undefined) return
-      const name = COMMAND_PARAMS.get(command.code)?.name ?? ''
-      const inactive = INACTIVE_SLOTS.get(command.code)?.(command.parameters) ?? []
       const signature = COMMAND_SIGNATURES.get(command.code)
-      const limit = Math.min(slots.length, BASE_ARITY.get(command.code) ?? slots.length)
-      for (let index = 0; index < limit; index++) {
-        if (slots[index]?.type !== 'int') continue
-        if (inactive.includes(index)) continue
-        if (signature?.params[index]?.active?.(command.parameters) === false) continue
+      if (signature === undefined) return
+      for (let index = 0; index < signature.params.length; index++) {
+        const param = signature.params[index]
+        if (param === undefined || !NUMERIC_TYPES.has(param.type)) continue
+        if (param.active !== undefined && !param.active(command.parameters)) continue
         const value = command.parameters[index]
         if (value === undefined) continue
         if (value >= range.min && value <= range.max) continue
         findings.push({
-          message: `${describeLocation(location)}: command ${command.code} ${name} parameter ${index} (${slots[index]?.name ?? ''}) is ${value}, outside the ${context.runtime} integer range ${range.min}..${range.max}; the runtime truncates it`,
+          message: `${describeLocation(location)}: command ${command.code} ${signature.name} parameter ${index} (${param.name}) is ${value}, outside the ${context.runtime} integer range ${range.min}..${range.max}; the runtime truncates it`,
           location,
         })
       }

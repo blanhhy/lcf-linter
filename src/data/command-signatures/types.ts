@@ -24,6 +24,11 @@ export interface ParamSignature {
 export interface CommandSignature {
   readonly code: number
   readonly name: string
+  /**
+   * Minimum parameter count the interpreter reads (EasyRPG pads short arrays
+   * with zeros). Absent when not established for this command.
+   */
+  readonly minParams?: number
   readonly params: readonly ParamSignature[]
 }
 

@@ -14,6 +14,7 @@ export const MESSAGE_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 10110,
     name: 'ShowMessage',
+    minParams: 0,
     params: [
       {
         name: 'text',
@@ -28,6 +29,7 @@ export const MESSAGE_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 10120,
     name: 'MessageOptions',
+    minParams: 4,
     params: [
       {
         name: 'transparent',
@@ -55,6 +57,7 @@ export const MESSAGE_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 10130,
     name: 'ChangeFaceGraphic',
+    minParams: 3,
     params: [
       {
         name: 'faceIndex',
@@ -74,6 +77,7 @@ export const MESSAGE_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 10140,
     name: 'ShowChoice',
+    minParams: 1,
     params: [
       {
         name: 'cancelType',
@@ -85,6 +89,7 @@ export const MESSAGE_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 10150,
     name: 'InputNumber',
+    minParams: 2,
     params: [
       {
         name: 'digits',
@@ -100,6 +105,7 @@ export const MESSAGE_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 12410,
     name: 'Comment',
+    minParams: 0,
     params: [
       {
         name: 'text',
@@ -110,6 +116,7 @@ export const MESSAGE_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 22410,
     name: 'Comment_2',
+    minParams: 0,
     params: [
       {
         name: 'text',

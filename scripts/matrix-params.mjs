@@ -17,7 +17,11 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defaultRecord } from 'rpgrt'
-import { BASE_COMMANDS } from '../dist/src/data/commands.js'
+import {
+  COMMAND_SIGNATURES,
+  EASYRPG_EXTENSION_CODES,
+  MANIACS_ONLY_CODES,
+} from '../dist/src/data/command-signatures/index.js'
 import { runRules } from '../dist/src/rules/index.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -131,7 +135,9 @@ function makeProject(engine, context) {
   return { project, target }
 }
 
-const CODES = [...BASE_COMMANDS.values()].sort((a, b) => a.code - b.code)
+const CODES = [...COMMAND_SIGNATURES.values()]
+  .filter((signature) => !MANIACS_ONLY_CODES.has(signature.code) && !EASYRPG_EXTENSION_CODES.has(signature.code))
+  .sort((a, b) => a.code - b.code)
 const rows = []
 const crashes = []
 const coverage = new Map() // key `${context}:${code}:${slot}` -> Set(ruleId)

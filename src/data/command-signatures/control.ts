@@ -9,8 +9,21 @@ import type { CommandSignature } from './types.js'
  */
 export const CONTROL_SIGNATURES: readonly CommandSignature[] = [
   {
+    code: 0,
+    name: 'InsertPoint',
+    minParams: 0,
+    params: [],
+  },
+  {
+    code: 10,
+    name: 'End',
+    minParams: 0,
+    params: [],
+  },
+  {
     code: 12330,
     name: 'CallEvent',
+    minParams: 3,
     params: [
       {
         name: 'callType',
@@ -36,6 +49,7 @@ export const CONTROL_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 12010,
     name: 'ConditionalBranch',
+    minParams: 6,
     params: [
       {
         name: 'conditionType',
@@ -84,16 +98,19 @@ export const CONTROL_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 12220,
     name: 'BreakLoop',
+    minParams: 0,
     params: [],
   },
   {
     code: 12420,
     name: 'GameOver',
+    minParams: 0,
     params: [],
   },
   {
     code: 12510,
     name: 'ReturnToTitleScreen',
+    minParams: 0,
     params: [],
   },
   {
@@ -104,11 +121,13 @@ export const CONTROL_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 22010,
     name: 'ElseBranch',
+    minParams: 0,
     params: [],
   },
   {
     code: 22011,
     name: 'EndBranch',
+    minParams: 0,
     params: [],
   },
 ]

@@ -11,6 +11,7 @@ export const MOVEMENT_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 10810,
     name: 'Teleport',
+    minParams: 3,
     params: [
       {
         name: 'mapId',
@@ -34,6 +35,7 @@ export const MOVEMENT_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 10820,
     name: 'MemorizeLocation',
+    minParams: 3,
     params: [
       {
         name: 'mapVariable',
@@ -52,6 +54,7 @@ export const MOVEMENT_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 10830,
     name: 'RecallToLocation',
+    minParams: 3,
     params: [
       {
         name: 'mapVariable',
@@ -70,11 +73,13 @@ export const MOVEMENT_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 10840,
     name: 'EnterExitVehicle',
+    minParams: 0,
     params: [],
   },
   {
     code: 10850,
     name: 'SetVehicleLocation',
+    minParams: 5,
     params: [
       {
         name: 'vehicle',
@@ -103,6 +108,7 @@ export const MOVEMENT_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 10860,
     name: 'ChangeEventLocation',
+    minParams: 4,
     params: [
       {
         name: 'eventId',
@@ -132,6 +138,7 @@ export const MOVEMENT_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 10870,
     name: 'TradeEventLocations',
+    minParams: 2,
     params: [
       {
         name: 'eventA',
@@ -151,6 +158,7 @@ export const MOVEMENT_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 10910,
     name: 'StoreTerrainID',
+    minParams: 4,
     params: [
       {
         name: 'valueMode',
@@ -174,6 +182,7 @@ export const MOVEMENT_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 10920,
     name: 'StoreEventID',
+    minParams: 4,
     params: [
       {
         name: 'valueMode',

@@ -1,4 +1,4 @@
-import { BASE_COMMANDS } from '../../data/commands.js'
+import { COMMAND_SIGNATURES } from '../../data/command-signatures/index.js'
 import type { Finding, Rule } from '../types.js'
 import { describeLocation, forEachCommand } from './walk.js'
 
@@ -20,7 +20,7 @@ export const enemyEncounterTargetMissing: Rule = {
       if (command.parameters[0] !== CONSTANT_TROOP_MODE) return
       const troopId = command.parameters[1]
       if (troopId === undefined || troopIds.has(troopId)) return
-      const name = BASE_COMMANDS.get(command.code)?.name ?? ''
+      const name = COMMAND_SIGNATURES.get(command.code)?.name ?? ''
       findings.push({
         message: `${describeLocation(location)}: command ${command.code} ${name} starts a battle with troop #${troopId}, which does not exist; the battle is skipped and the victory branch runs`,
         location,

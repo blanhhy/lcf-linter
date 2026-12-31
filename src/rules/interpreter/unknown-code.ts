@@ -1,29 +1,23 @@
-import { BASE_COMMANDS } from '../../data/commands.js'
-import { EASYRPG_CODES } from '../../data/extension-commands.js'
-import { MANIACS_COMMANDS } from '../../data/maniacs-commands.js'
+import {
+  COMMAND_SIGNATURES,
+  MANIACS_ONLY_CODES,
+} from '../../data/command-signatures/index.js'
 import type { RuntimeId } from '../../runtimes/index.js'
 import type { Finding, Rule } from '../types.js'
 import { describeLocation, forEachCommand } from '../commands/walk.js'
 
-const EXTENSIONS: ReadonlySet<number> = new Set(EASYRPG_CODES)
-
-// The vanilla interpreters dispatch the base codes plus the 2k3 battle-event band.
-const VANILLA: ReadonlySet<number> = new Set([...BASE_COMMANDS.keys(), ...EASYRPG_CODES])
-
-// command_list.txt is the editor's full menu, so it also lists the base codes;
-// the codes it adds are the ones only the patch implements.
-export const isManiacsOnly = (code: number): boolean => MANIACS_COMMANDS.has(code) && !VANILLA.has(code)
+export const isManiacsOnly = (code: number): boolean => MANIACS_ONLY_CODES.has(code)
 
 // What a command does is the interpreter's business, so only the runtime decides
 // whether a code has an arm. The engine (2k/2k3) decides which file layout the
 // project uses and never enters a check.
 function knownAt(code: number, runtime: RuntimeId): boolean {
-  if (VANILLA.has(code) || EXTENSIONS.has(code)) return true
-  return runtime === 'maniacs' && isManiacsOnly(code)
+  if (!COMMAND_SIGNATURES.has(code)) return false
+  return !MANIACS_ONLY_CODES.has(code) || runtime === 'maniacs'
 }
 
 function describeCode(code: number): string {
-  const name = MANIACS_COMMANDS.get(code)?.name ?? BASE_COMMANDS.get(code)?.name
+  const name = COMMAND_SIGNATURES.get(code)?.name
   return name === undefined || name === '' ? `${code}` : `${code} ${name}`
 }
 
@@ -46,4 +40,3 @@ export const unknownCode: Rule = {
     return findings
   },
 }
-

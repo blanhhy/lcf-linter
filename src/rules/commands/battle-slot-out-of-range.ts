@@ -1,5 +1,5 @@
 import type { EventCommand, Troop } from 'rpgrt'
-import { BASE_COMMANDS } from '../../data/commands.js'
+import { COMMAND_SIGNATURES } from '../../data/command-signatures/index.js'
 import type { Finding, Rule } from '../types.js'
 
 // Troop battle-event commands that address a troop member by its 0-based slot
@@ -55,7 +55,7 @@ export const battleSlotOutOfRange: Rule = {
 }
 
 function troopSlotMessage(troop: Troop, pageId: number, commandIndex: number, command: EventCommand, slot: number): string {
-  const name = BASE_COMMANDS.get(command.code)?.name ?? ''
+  const name = COMMAND_SIGNATURES.get(command.code)?.name ?? ''
   const members = troop.members.length
   return `Troop #${troop.id} page #${pageId} command #${commandIndex}: command ${command.code} ${name} targets enemy slot #${slot}, but the troop has only ${members} member${members === 1 ? '' : 's'}; the command addresses an enemy that does not exist`
 }

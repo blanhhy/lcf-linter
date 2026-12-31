@@ -16,6 +16,7 @@ export const EASYRPG_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 2002,
     name: 'EasyRpg_TriggerEventAt',
+    minParams: 4,
     params: [
       {
         name: 'xMode',
@@ -43,6 +44,7 @@ export const EASYRPG_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 2003,
     name: 'EasyRpg_Pathfinder',
+    minParams: 13,
     params: [
       {
         name: 'eventMode',
@@ -98,6 +100,7 @@ export const EASYRPG_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 2051,
     name: 'EasyRpg_WaitForSingleMovement',
+    minParams: 6,
     params: [
       {
         name: 'eventMode',
@@ -138,6 +141,7 @@ export const EASYRPG_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 2053,
     name: 'EasyRpg_SetInterpreterFlag',
+    minParams: 2,
     params: [
       {
         name: 'valueMode',
@@ -157,6 +161,7 @@ export const EASYRPG_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 2055,
     name: 'EasyRpg_ProcessJson',
+    minParams: 8,
     params: [
       {
         name: 'operationMode',
@@ -212,6 +217,7 @@ export const EASYRPG_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 2056,
     name: 'EasyRpg_CloneMapEvent',
+    minParams: 10,
     params: [
       {
         name: 'srcMapMode',
@@ -252,6 +258,7 @@ export const EASYRPG_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 2057,
     name: 'EasyRpg_DestroyMapEvent',
+    minParams: 2,
     params: [
       {
         name: 'idMode',

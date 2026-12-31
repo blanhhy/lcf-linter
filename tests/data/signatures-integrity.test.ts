@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { describe, it } from 'node:test'
-import { ALL_RUNTIMES, COMMAND_SIGNATURES } from '../../src/data/command-signatures/index.js'
+import { ALL_COMMAND_SIGNATURES, ALL_RUNTIMES, COMMAND_SIGNATURES } from '../../src/data/command-signatures/index.js'
 import { COMMAND_NOTES } from '../../research/command-notes.js'
 
 describe('command signatures', () => {
@@ -70,10 +70,12 @@ describe('command signatures', () => {
 
   it('defines every command once', () => {
     const seen = new Set<number>()
-    for (const signature of COMMAND_SIGNATURES.values()) {
+    for (const signature of ALL_COMMAND_SIGNATURES) {
       assert.ok(!seen.has(signature.code), `${signature.code} is defined twice`)
       seen.add(signature.code)
       assert.ok(signature.name.length > 0, `${signature.code} has no name`)
+      assert.equal(COMMAND_SIGNATURES.get(signature.code), signature)
     }
+    assert.equal(COMMAND_SIGNATURES.size, ALL_COMMAND_SIGNATURES.length)
   })
 })

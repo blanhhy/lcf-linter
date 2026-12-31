@@ -1,5 +1,4 @@
 import type { EventCommand } from 'rpgrt'
-import { BASE_COMMANDS } from '../../data/commands.js'
 import type { Finding, Rule } from '../types.js'
 import { describeLocation, forEachCommandList } from '../commands/walk.js'
 import { scanBlocks } from '../blocks/scan.js'

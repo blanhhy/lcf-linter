@@ -21,10 +21,9 @@ export { ALL_RUNTIMES, everywhere } from './types.js'
  * Hand-checked command signatures. Each entry must be read in the Steam manual
  * page named by `manual`, in R48's per-layer schema for the editor's own view of
  * the slots, and in the interpreter under test for what happens to a value the
- * editor does not offer. Do not add a command from a generated table alone:
- * `src/data/command-param-types.ts` describes slots, not meaning.
+ * editor does not offer. Do not add a command from a generated table alone.
  */
-const ALL: readonly CommandSignature[] = [
+export const ALL_COMMAND_SIGNATURES: readonly CommandSignature[] = [
   ...ACTOR_SIGNATURES,
   ...BATTLE_SIGNATURES,
   ...CONTROL_SIGNATURES,
@@ -42,5 +41,13 @@ const ALL: readonly CommandSignature[] = [
 ]
 
 export const COMMAND_SIGNATURES: ReadonlyMap<number, CommandSignature> = new Map(
-  ALL.map((signature) => [signature.code, signature]),
+  ALL_COMMAND_SIGNATURES.map((signature) => [signature.code, signature]),
+)
+
+export const EASYRPG_EXTENSION_CODES: ReadonlySet<number> = new Set(
+  EASYRPG_SIGNATURES.map((signature) => signature.code),
+)
+
+export const MANIACS_ONLY_CODES: ReadonlySet<number> = new Set(
+  MANIACS_SIGNATURES.map((signature) => signature.code),
 )

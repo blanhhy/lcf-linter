@@ -9,6 +9,14 @@ export interface CommandNotes {
 }
 
 export const COMMAND_NOTES: Readonly<Record<number, CommandNotes>> = {
+  0: {
+    manual: "E:/.REFERENCE/R48-Editor/app/src/main/resources/assets/R2K/CommandsGI_0.scm:17-20",
+    note: "Editor insertion placeholder (never stored in event data).",
+  },
+  10: {
+    manual: "E:/.REFERENCE/R48-Editor/app/src/main/resources/assets/R2K/CommandsGI_0.scm:24-27",
+    note: "End marker written at the end of a block body.",
+  },
   1005: {
     manual: "testbed/out/manual2003/callcommonevent.htm:92-97",
     params: {

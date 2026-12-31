@@ -9,6 +9,7 @@ export const MAP_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 11310,
     name: 'PlayerVisibility',
+    minParams: 1,
     params: [
       {
         name: 'visible',
@@ -19,6 +20,7 @@ export const MAP_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 11320,
     name: 'FlashSprite',
+    minParams: 7,
     params: [
       {
         name: 'event',
@@ -58,6 +60,7 @@ export const MAP_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 11330,
     name: 'MoveEvent',
+    minParams: 4,
     // The move route is com.move_route, not a parameter. The manual sends the
     // reader to setmoveroute.htm:95-110 (character, frequency, repeat, skip).
     // EasyRPG and RPG_RT 2003 both read route steps from parameters[4..]
@@ -86,6 +89,7 @@ export const MAP_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 11340,
     name: 'ProceedWithMovement',
+    minParams: 0,
     // No parameters. The manual says the event waits until the move route ends,
     // so a route that cannot finish stalls the game (waitforallmovement.htm:97-98).
     // EasyRPG sets wait_movement (game_interpreter_map.cpp:750-753); RPG_RT 2003
@@ -95,6 +99,7 @@ export const MAP_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 11350,
     name: 'HaltAllMovement',
+    minParams: 0,
     // No parameters. Interrupts all pending move routes (stopallmovement.htm:93,
     // 95). EasyRPG calls Game_Map::RemoveAllPendingMoves (game_interpreter_map.cpp:755-758);
     // RPG_RT 2003 walks the pending entries (decomp.c:271560-271580).

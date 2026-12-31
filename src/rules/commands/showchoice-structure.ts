@@ -1,5 +1,5 @@
 import type { EventCommand } from 'rpgrt'
-import { BASE_COMMANDS } from '../../data/commands.js'
+import { COMMAND_SIGNATURES } from '../../data/command-signatures/index.js'
 import type { Finding, Rule } from '../types.js'
 import { describeLocation, forEachCommandList } from './walk.js'
 
@@ -10,7 +10,7 @@ const VISIBLE_OPTION_LIMIT = 4
 const CANCEL_BRANCH = 4
 
 function commandLabel(code: number): string {
-  const name = BASE_COMMANDS.get(code)?.name
+  const name = COMMAND_SIGNATURES.get(code)?.name
   return name === undefined || name === '' ? `${code}` : `${code} ${name}`
 }
 

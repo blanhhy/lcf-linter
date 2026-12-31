@@ -13,6 +13,7 @@ export const SCREEN_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 11010,
     name: 'EraseScreen',
+    minParams: 1,
     params: [
       {
         name: 'transition',
@@ -24,6 +25,7 @@ export const SCREEN_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 11020,
     name: 'ShowScreen',
+    minParams: 1,
     params: [
       {
         name: 'transition',
@@ -35,6 +37,7 @@ export const SCREEN_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 11030,
     name: 'TintScreen',
+    minParams: 6,
     params: [
       {
         name: 'red',
@@ -66,6 +69,7 @@ export const SCREEN_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 11040,
     name: 'FlashScreen',
+    minParams: 6,
     params: [
       {
         name: 'red',
@@ -103,6 +107,7 @@ export const SCREEN_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 11050,
     name: 'ShakeScreen',
+    minParams: 4,
     params: [
       {
         name: 'strength',
@@ -130,6 +135,7 @@ export const SCREEN_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 11060,
     name: 'PanScreen',
+    minParams: 5,
     params: [
       {
         name: 'mode',
@@ -168,6 +174,7 @@ export const SCREEN_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 11070,
     name: 'WeatherEffects',
+    minParams: 2,
     params: [
       {
         name: 'type',
@@ -190,6 +197,7 @@ export const SCREEN_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 11130,
     name: 'ErasePicture',
+    minParams: 1,
     params: [
       {
         name: 'pictureId',
@@ -210,6 +218,7 @@ export const SCREEN_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 11210,
     name: 'ShowBattleAnimation',
+    minParams: 4,
     params: [
       {
         name: 'animationId',

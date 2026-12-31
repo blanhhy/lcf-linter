@@ -1,4 +1,4 @@
-import { COMMAND_PARAMS } from '../../data/command-params.js'
+import { COMMAND_SIGNATURES } from '../../data/command-signatures/index.js'
 import type { EventCommand } from 'rpgrt'
 import type { Finding, Rule } from '../types.js'
 import { describeLocation, forEachCommand } from './walk.js'
@@ -18,13 +18,14 @@ export const paramCountBelowMin: Rule = {
   check: (project) => {
     const findings: Finding[] = []
     forEachCommand(project, ({ command, location }) => {
-      const spec = COMMAND_PARAMS.get(command.code)
-      if (spec === undefined) return
-      const minimum = MODE_DEPENDENT_MINIMUM.get(command.code)?.(command) ?? spec.paramCount
+      const signature = COMMAND_SIGNATURES.get(command.code)
+      if (signature === undefined) return
+      const minimum = MODE_DEPENDENT_MINIMUM.get(command.code)?.(command) ?? signature.minParams
+      if (minimum === undefined) return
       const count = command.parameters.length
       if (count >= minimum) return
       findings.push({
-        message: `${describeLocation(location)}: command ${command.code} ${spec.name} has ${count} parameters, the interpreter reads ${minimum} (missing parameters are read as 0)`,
+        message: `${describeLocation(location)}: command ${command.code} ${signature.name} has ${count} parameters, the interpreter reads ${minimum} (missing parameters are read as 0)`,
         location,
       })
     })

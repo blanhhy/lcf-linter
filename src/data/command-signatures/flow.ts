@@ -48,6 +48,7 @@ export const FLOW_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 10210,
     name: 'ControlSwitches',
+    minParams: 4,
     params: [
       {
         name: 'addressing',
@@ -73,6 +74,7 @@ export const FLOW_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 10220,
     name: 'ControlVars',
+    minParams: 7,
     params: [
       {
         name: 'addressing',
@@ -122,6 +124,7 @@ export const FLOW_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 10230,
     name: 'TimerOperation',
+    minParams: 5,
     params: [
       {
         name: 'operation',
@@ -159,6 +162,7 @@ export const FLOW_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 12120,
     name: 'JumpToLabel',
+    minParams: 1,
     params: [
       {
         name: 'labelId',
@@ -169,6 +173,7 @@ export const FLOW_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 12210,
     name: 'Loop',
+    minParams: 0,
     params: [
       {
         name: 'type',
@@ -201,6 +206,7 @@ export const FLOW_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 12310,
     name: 'EndEventProcessing',
+    minParams: 0,
     // "Settings: There are no settings." R48 CommandsGI_0.scm:334-336 and
     // game_interpreter.cpp:2108 read no parameters.
     params: [],
@@ -208,6 +214,7 @@ export const FLOW_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 12320,
     name: 'EraseEvent',
+    minParams: 0,
     // No settings for 2k/2k3 (R48 CommandsGI_0.scm:658-661). Maniacs appends
     // three slots, but only when the optional parameters are present and the
     // patch is active (game_interpreter.cpp:4043-4050), so they are not part of
@@ -217,6 +224,7 @@ export const FLOW_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 20710,
     name: 'VictoryHandler',
+    minParams: 0,
     // Branch markers of [Battle Processing]: the editor writes them into the
     // handler sub-list, EasyRPG dispatches them as zero-parameter commands
     // (game_interpreter_map.cpp:196-219, 374-386).
@@ -225,22 +233,26 @@ export const FLOW_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 20711,
     name: 'EscapeHandler',
+    minParams: 0,
     params: [],
   },
   {
     code: 20712,
     name: 'DefeatHandler',
+    minParams: 0,
     params: [],
   },
   {
     code: 20713,
     name: 'EndBattle',
+    minParams: 0,
     // Closing marker of the handler branch; no settings.
     params: [],
   },
   {
     code: 20720,
     name: 'Transaction',
+    minParams: 0,
     // "If [Player bought or sold] is enabled under [Option], branches will be
     // created for event handling after a sale or lack thereof."
     params: [],
@@ -248,17 +260,20 @@ export const FLOW_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 20721,
     name: 'NoTransaction',
+    minParams: 0,
     params: [],
   },
   {
     code: 20722,
     name: 'EndShop',
+    minParams: 0,
     // Closing marker of the shop handler branch; no settings.
     params: [],
   },
   {
     code: 20730,
     name: 'Stay',
+    minParams: 0,
     // Stay / did not stay branches of [Inn Processing]. The English page does not
     // describe the branches; they mirror Shop Processing (shopprocessing.htm:104)
     // and EasyRPG treats them the same way (game_interpreter_map.cpp:557-565).
@@ -267,16 +282,19 @@ export const FLOW_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 20731,
     name: 'NoStay',
+    minParams: 0,
     params: [],
   },
   {
     code: 20732,
     name: 'EndInn',
+    minParams: 0,
     params: [],
   },
   {
     code: 20140,
     name: 'ShowChoiceOption',
+    minParams: 1,
     params: [
       {
         name: 'optionIndex',
@@ -288,6 +306,7 @@ export const FLOW_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 20141,
     name: 'ShowChoiceEnd',
+    minParams: 0,
     // Marks the end of the branch block and carries no parameters
     // (R48 CommandsGI_0.scm:80; game_interpreter.cpp:1061-1062 consumes it
     // without reading any).
@@ -296,6 +315,7 @@ export const FLOW_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 11410,
     name: 'Wait',
+    minParams: 1,
     params: [
       {
         name: 'time',
@@ -316,6 +336,7 @@ export const FLOW_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 22210,
     name: 'EndLoop',
+    minParams: 0,
     params: [
       {
         name: 'type',

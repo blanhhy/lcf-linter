@@ -14,6 +14,7 @@ export const BATTLE_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 1005,
     name: 'CallCommonEvent',
+    minParams: 1,
     params: [
       {
         name: 'commonEventId',
@@ -24,6 +25,7 @@ export const BATTLE_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 1006,
     name: 'ForceFlee',
+    minParams: 3,
     params: [
       {
         name: 'mode',
@@ -44,6 +46,7 @@ export const BATTLE_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 1007,
     name: 'EnableCombo',
+    minParams: 3,
     // The 2003 manual extraction has no page for this command ("Enable Combo",
     // "Setup Battle Combo" and "Combo" all match nothing) and R48 itself marks it
     // "(2k3?)" (CommandsGI_B.scm:25); R48's slot list is the primary source.
@@ -65,6 +68,7 @@ export const BATTLE_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 13110,
     name: 'ChangeMonsterHP',
+    minParams: 5,
     // The 2000 page (testbed/out/manual/utf8/becmd/13.htm:22) offers only
     // constant (0~9999) or variable, so the percentage mode is a 2k3 addition;
     // EasyRPG still evaluates it on 2k.
@@ -96,6 +100,7 @@ export const BATTLE_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 13120,
     name: 'ChangeMonsterMP',
+    minParams: 4,
     // The 2000 page (testbed/out/manual/utf8/becmd/14.htm:16-20) has the same
     // two operands.
     params: [
@@ -122,6 +127,7 @@ export const BATTLE_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 13130,
     name: 'ChangeMonsterCondition',
+    minParams: 3,
     // The 2000 manual calls the same command an enemy status change
     // (testbed/out/manual/utf8/becmd/15.htm:16-20) and its operand is
     // add/remove there as well.
@@ -144,6 +150,7 @@ export const BATTLE_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 13150,
     name: 'ShowHiddenMonster',
+    minParams: 1,
     // The 2003 manual extraction has no page for this command ("Show Hidden
     // Monster"/"Unhide"/"hidden" match nothing outside tilesetproperties.htm);
     // the 2000 manual calls it enemy appearance (becmd/16.htm:12).
@@ -157,6 +164,7 @@ export const BATTLE_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 13210,
     name: 'ChangeBattleBG',
+    minParams: 0,
     params: [
       {
         name: 'background',
@@ -167,6 +175,7 @@ export const BATTLE_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 13410,
     name: 'TerminateBattle',
+    minParams: 0,
     params: [
       {
         name: 'unusedString',
@@ -177,6 +186,7 @@ export const BATTLE_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 10710,
     name: 'EnemyEncounter',
+    minParams: 6,
     params: [
       {
         name: 'troopMode',
@@ -227,6 +237,7 @@ export const BATTLE_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 10720,
     name: 'OpenShop',
+    minParams: 4,
     params: [
       {
         name: 'buySellType',
@@ -251,6 +262,7 @@ export const BATTLE_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 10730,
     name: 'ShowInn',
+    minParams: 3,
     params: [
       {
         name: 'messageMode',
@@ -270,6 +282,7 @@ export const BATTLE_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 10740,
     name: 'EnterHeroName',
+    minParams: 3,
     params: [
       {
         name: 'actorId',
@@ -289,6 +302,7 @@ export const BATTLE_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 13260,
     name: 'ShowBattleAnimation_B',
+    minParams: 3,
     params: [
       {
         name: 'animationId',
@@ -313,6 +327,7 @@ export const BATTLE_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 13310,
     name: 'ConditionalBranch_B',
+    minParams: 5,
     params: [
       {
         name: 'condition',
@@ -351,6 +366,7 @@ export const BATTLE_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 1008,
     name: 'ChangeClass',
+    minParams: 7,
     params: [
       {
         name: 'targetMode',
@@ -392,6 +408,7 @@ export const BATTLE_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 1009,
     name: 'ChangeBattleCommands',
+    minParams: 4,
     params: [
       {
         name: 'targetMode',
@@ -420,6 +437,7 @@ export const BATTLE_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 10500,
     name: 'SimulatedAttack',
+    minParams: 8,
     params: [
       {
         name: 'targetMode',
@@ -463,21 +481,6 @@ export const BATTLE_SIGNATURES: readonly CommandSignature[] = [
   // layout directives (CommandsGI_M.scm:26-32), and EasyRPG dispatches them with
   // a minimum size of 0 while CommandOptionGeneric reads only com.indent
   // (game_interpreter_map.cpp:197, 374-376; game_interpreter.cpp:913-923).
-  {
-    code: 20710,
-    name: 'VictoryHandler',
-    params: [],
-  },
-  {
-    code: 20720,
-    name: 'Transaction',
-    params: [],
-  },
-  {
-    code: 20730,
-    name: 'Stay',
-    params: [],
-  },
   // The battle conditional branch's else and closing markers. 13310 opens the
   // block, 23310 starts the "conditions do not apply" half, 23311 closes it
   // (battleeventsa.htm:127; R48 CommandsGI_B.scm:88-107). EasyRPG gives both a
@@ -486,11 +489,13 @@ export const BATTLE_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 23310,
     name: 'ElseBranch_B',
+    minParams: 0,
     params: [],
   },
   {
     code: 23311,
     name: 'EndBranch_B',
+    minParams: 0,
     params: [],
   },
 ]

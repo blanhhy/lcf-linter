@@ -31,6 +31,7 @@ export const PARTY_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 10320,
     name: 'ChangeItems',
+    minParams: 5,
     params: [
       {
         name: 'operation',
@@ -62,6 +63,7 @@ export const PARTY_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 10330,
     name: 'ChangePartyMembers',
+    minParams: 3,
     params: [
       {
         name: 'operation',
@@ -82,6 +84,7 @@ export const PARTY_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 10420,
     name: 'ChangeLevel',
+    minParams: 6,
     params: [
       ...TARGET_PARAMS,
       {
@@ -109,6 +112,7 @@ export const PARTY_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 10430,
     name: 'ChangeParameters',
+    minParams: 6,
     params: [
       ...TARGET_PARAMS,
       {
@@ -137,6 +141,7 @@ export const PARTY_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 10440,
     name: 'ChangeSkills',
+    minParams: 5,
     params: [
       ...TARGET_PARAMS,
       {
@@ -158,6 +163,7 @@ export const PARTY_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 10450,
     name: 'ChangeEquipment',
+    minParams: 5,
     params: [
       ...TARGET_PARAMS,
       {
@@ -179,6 +185,7 @@ export const PARTY_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 10470,
     name: 'ChangeSP',
+    minParams: 5,
     params: [
       ...TARGET_PARAMS,
       {
@@ -202,11 +209,13 @@ export const PARTY_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 10490,
     name: 'FullHeal',
+    minParams: 2,
     params: [...TARGET_PARAMS],
   },
   {
     code: 10650,
     name: 'ChangeVehicleGraphic',
+    minParams: 2,
     params: [
       {
         name: 'vehicle',
@@ -222,6 +231,7 @@ export const PARTY_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 10660,
     name: 'ChangeSystemBGM',
+    minParams: 5,
     params: [
       {
         name: 'bgmType',
@@ -251,6 +261,7 @@ export const PARTY_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 10670,
     name: 'ChangeSystemSFX',
+    minParams: 4,
     params: [
       {
         name: 'sfxType',
@@ -276,6 +287,7 @@ export const PARTY_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 10680,
     name: 'ChangeSystemGraphics',
+    minParams: 2,
     params: [
       {
         name: 'wallpaper',
@@ -292,6 +304,7 @@ export const PARTY_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 10690,
     name: 'ChangeScreenTransitions',
+    minParams: 2,
     params: [
       {
         name: 'situation',

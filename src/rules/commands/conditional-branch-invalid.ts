@@ -1,5 +1,5 @@
 import type { EventCommand } from 'rpgrt'
-import { BASE_COMMANDS } from '../../data/commands.js'
+import { COMMAND_SIGNATURES } from '../../data/command-signatures/index.js'
 import type { RuntimeId } from '../../runtimes/index.js'
 import type { Finding, Rule, RuleContext } from '../types.js'
 import { describeLocation, forEachCommandList } from './walk.js'
@@ -11,7 +11,7 @@ const MAX_CONDITION_TYPE = 12
 const MAX_MANIACS_CONDITION_TYPE = 16
 
 function commandLabel(code: number): string {
-  const name = BASE_COMMANDS.get(code)?.name
+  const name = COMMAND_SIGNATURES.get(code)?.name
   return name === undefined || name === '' ? `${code}` : `${code} ${name}`
 }
 

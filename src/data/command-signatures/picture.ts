@@ -8,6 +8,7 @@ export const PICTURE_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 11110,
     name: 'ShowPicture',
+    minParams: 14,
     params: [
       {
         name: 'pictureId',
@@ -65,7 +66,8 @@ export const PICTURE_SIGNATURES: readonly CommandSignature[] = [
       {
         name: 'effectDivisor',
         type: 'int',
-        active: (parameters) => parameters.length > 16,
+        // Only read on the fixed-angle effect (EasyRPG game_interpreter.cpp:2935-2941).
+        active: (parameters) => parameters.length > 16 && parameters[12] === 3,
       },
       {
         name: 'effectBitfield',
@@ -147,6 +149,7 @@ export const PICTURE_SIGNATURES: readonly CommandSignature[] = [
   {
     code: 11120,
     name: 'MovePicture',
+    minParams: 16,
     params: [
       {
         name: 'pictureId',
@@ -177,7 +180,11 @@ export const PICTURE_SIGNATURES: readonly CommandSignature[] = [
         ranges: everywhereRange(0, 100),
         active: (parameters) => parameters.length <= 21 || (parameters[21] ?? 0) === 0,
       },
-      { name: 'effectDivisor', type: 'int',  },
+      {
+        name: 'effectDivisor',
+        type: 'int',
+        active: (parameters) => parameters[12] === 3,
+      },
       { name: 'red', type: 'int',  },
       { name: 'green', type: 'int',  },
       { name: 'blue', type: 'int',  },

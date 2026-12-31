@@ -57,7 +57,7 @@ describe(RULE_ID, () => {
     assert.equal(ours.length, 1)
     assert.equal(
       ours[0]?.message,
-      'map #1 event #1 page #1 command #0: command 3001 Get Save Info is a Maniacs command, which this runtime does not implement, so it is skipped',
+      'map #1 event #1 page #1 command #0: command 3001 GetSaveInfo is a Maniacs command, which this runtime does not implement, so it is skipped',
     )
   })
 

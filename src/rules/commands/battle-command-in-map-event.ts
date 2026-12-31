@@ -1,4 +1,4 @@
-import { BASE_COMMANDS } from '../../data/commands.js'
+import { COMMAND_SIGNATURES } from '../../data/command-signatures/index.js'
 import type { Finding, Rule } from '../types.js'
 import { describeLocation, forEachCommand } from './walk.js'
 
@@ -21,7 +21,7 @@ export const battleCommandInMapEvent: Rule = {
       const inCommonEvent = location.commonEventId !== undefined
       const codes = inCommonEvent ? COMMON_EVENT_CODES : MAP_EVENT_CODES
       if (!codes.has(command.code)) return
-      const name = BASE_COMMANDS.get(command.code)?.name ?? ''
+      const name = COMMAND_SIGNATURES.get(command.code)?.name ?? ''
       const context = inCommonEvent ? 'a common event' : 'a map event'
       findings.push({
         message: `${describeLocation(location)}: command ${command.code} ${name} is a battle event command; outside a battle event the runtime has no handler for it and skips it`,
